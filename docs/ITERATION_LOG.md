@@ -2,6 +2,15 @@
 
 Newest first. One entry per run.
 
+## 2026-11-29 — Card links say their title, not the whole card
+- **Category:** accessibility (backlog #4)
+- **Problem:** every project card (home, Projects) and research row is one big link, so its accessible name was every word inside it: screen readers announced e.g. "No. 08 2026-11-28 · Complete Cash-flow underwriting … (full summary) … AI in lending … Read, link", and project cards read tagline, title, flow steps, description, skills and "How it works" as one name. Link lists (rotor / elements list) were unusable. The 3-line clamp on phones (backlog #4) only hides text visually; it was still in the name.
+- **What:** Card links are now named by their title alone (`aria-labelledby`) and described by the rest (`aria-describedby`): projects by tagline + description, research rows by file number, date, status + the full summary (so the clamped phone summary is still announced in full). Measured in Chrome's accessibility tree: names went from 300+ characters to the title ("DeepDiligence"); descriptions carry the summary. Headings, lists and chips inside the cards are unchanged, so heading navigation still works. No visual change. `check.py` now also fails if any `aria-labelledby` / `aria-describedby` points to an id that doesn't exist.
+- **PR:** see the PR for daily/2026-11-29-card-link-names.
+- **Checks:** tools/check.py all pages at 1440/390: ALL CHECKS PASSED (incl. the new aria-reference check; no duplicate ids). Accessibility-tree dump on home, Projects and Research at 390 before/after. Screenshots unchanged. Keyboard unchanged (same links, same focus ring). Colours unchanged. Lighthouse not re-run (attribute-only change).
+- **Preview:** not republished (optional).
+- **Suggested next:** motion & transitions (backlog #5, or a new idea; last ran 11-25); content #1 and showcases #2 still need repo access beyond this site's repo.
+
 ## 2026-11-28 — Research index as a ledger
 - **Category:** design polish
 - **Problem:** with eight studies, the Research page was eight identical three-column cards (a template tell under the design rules) and 4,170px tall on phones; the newest study looked no different from the oldest.
