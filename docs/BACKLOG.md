@@ -7,7 +7,6 @@ Pick from the top unless yesterday's log suggests something better. Rotate categ
 2. **Project showcases:** a similar replay for another project (e.g. the SBA FOIA analyzer), only if its repo supports the steps shown.
 3. **SEO/social:** link-preview bots (LinkedIn, Slack) don't run JS, so shared project/article links show the generic card. Option: a tiny static stub page per study/project (generated like the sitemap) with its own OG tags that redirects to the real page; weigh against "no build step".
 4. **Motion/design:** research figures could draw in (bars grow, lines stroke) as they scroll into view; would need inline SVG instead of <img>, so weigh against keeping the research agent's files untouched.
-
 5. **Accessibility:** run a full keyboard + screen-reader style pass on the lab (tabs, Pause, the AI use check decision tree): focus order after each step, live-region announcements.
 
 ## Questions for Thomas
