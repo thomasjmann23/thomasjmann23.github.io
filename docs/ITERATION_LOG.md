@@ -2,6 +2,12 @@
 
 Newest first. One entry per run.
 
+## 2026-11-30 — Reverted: home figures count up again
+- **Category:** motion & transitions (revert)
+- **What:** Thomas preferred the original count-up on the home stats row, so the scroll-driven width-axis animation from #33 is reverted. `site.js` and `style.css` are back to how they were before #33 (`countUp()` restored, the ledger rule/figure keyframes removed). Don't replace the count-up again unless Thomas asks.
+- **PR:** see the PR for daily/2026-11-30-revert-ledger-figures.
+- **Checks:** tools/check.py all pages at 1440/390: ALL CHECKS PASSED. Files are byte-identical to before #33.
+
 ## 2026-11-30 — Home figures are posted to the ledger, not counted up
 - **Category:** motion & transitions
 - **Problem:** the home stats row ("1,000+ / 4 / 2023 / Board 1") ran a JS odometer count-up on the first two figures. Count-up tickers are a generic-portfolio tell, and while one ran the page showed numbers that aren't true (a full-page screenshot caught "996+ emails a day").
