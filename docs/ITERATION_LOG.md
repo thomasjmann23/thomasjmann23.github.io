@@ -2,6 +2,15 @@
 
 Newest first. One entry per run.
 
+## 2026-11-30 — Home figures are posted to the ledger, not counted up
+- **Category:** motion & transitions
+- **Problem:** the home stats row ("1,000+ / 4 / 2023 / Board 1") ran a JS odometer count-up on the first two figures. Count-up tickers are a generic-portfolio tell, and while one ran the page showed numbers that aren't true (a full-page screenshot caught "996+ emails a day").
+- **What:** Removed `countUp()` and its IntersectionObserver from `site.js` (the `count` flags in resume.json are now unused and harmless). In its place is a pure-CSS, scroll-driven moment on the row's own `view()` timeline: the ink rule above the row is drawn across left to right, and each figure is set on Archivo's width axis from condensed/light/muted to its wide, heavy setting (62% → 112%), one column after another, like entries posted to a ledger. Every figure shows its real value at every point; box heights never change (measured 46px desktop, 30px phone throughout). It finishes as the row becomes fully visible. Without `animation-timeline` support or under reduced motion the row is static with its normal border.
+- **PR:** https://github.com/thomasjmann23/thomasjmann23.github.io/pull/33.
+- **Checks:** tools/check.py all pages at 1440/390: ALL CHECKS PASSED. Extra Playwright pass at 1440×900, 1024×768 and 390×844 stepping the row from the bottom edge to fully in view: stretch progresses column by column and reaches 112% on all four figures once the row is fully visible; reduced motion stays at 112% with no rule animation; no console errors. Mid-scroll screenshots at 1440 and 390 reviewed. No new controls; colours are existing tokens. Lighthouse (mobile, home): 98/100/100/100.
+- **Preview:** not republished (optional).
+- **Suggested next:** interactivity or accessibility (backlog #5, the lab keyboard/screen-reader pass); content #1 and showcases #2 still need repo access beyond this site's repo.
+
 ## 2026-11-29 — Card links say their title, not the whole card
 - **Category:** accessibility (backlog #4)
 - **Problem:** every project card (home, Projects) and research row is one big link, so its accessible name was every word inside it: screen readers announced e.g. "No. 08 2026-11-28 · Complete Cash-flow underwriting … (full summary) … AI in lending … Read, link", and project cards read tagline, title, flow steps, description, skills and "How it works" as one name. Link lists (rotor / elements list) were unusable. The 3-line clamp on phones (backlog #4) only hides text visually; it was still in the name.
