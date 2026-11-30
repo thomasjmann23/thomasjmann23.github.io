@@ -226,8 +226,7 @@
   /* ---------------- Home ---------------- */
   function renderHome(d) {
     $('[data-render="stats"]').replaceChildren(...d.stats.map(s =>
-      h('div', { class: 'stat' }, h('div', { class: 'n', 'data-count': s.count ? s.value : null, text: s.value }), h('div', { class: 'l', text: s.label }))));
-    countUp();
+      h('div', { class: 'stat' }, h('div', { class: 'n', text: s.value }), h('div', { class: 'l', text: s.label }))));
     pressName();
     $('[data-render="featured"]').replaceChildren(...d.projects.filter(p => p.featured).map(projectCard));
     lab();
@@ -289,25 +288,6 @@
     setTimeout(start, 3200); // fallback if animationend never fires
     let rt = 0;
     addEventListener('resize', () => { clearTimeout(rt); rt = setTimeout(() => { if (shown) { cancelAnimationFrame(raf); raf = 0; lock(); } }, 150); });
-  }
-
-  // Animate numbers like "1,000+" once visible
-  function countUp() {
-    const els = $$('[data-count]');
-    const run = el => {
-      const raw = el.dataset.count, m = raw.match(/^([^\d]*)([\d,]+)(.*)$/);
-      if (!m || reduceMotion) return;
-      const target = +m[2].replace(/,/g, ''), t0 = performance.now(), dur = 1400;
-      const fmt = v => m[1] + Math.round(v).toLocaleString('en-US') + m[3];
-      (function step(t) {
-        const k = Math.min(1, (t - t0) / dur), e = 1 - Math.pow(1 - k, 4);
-        el.textContent = fmt(target * e);
-        if (k < 1) requestAnimationFrame(step); else el.textContent = raw;
-      })(t0);
-    };
-    if (!('IntersectionObserver' in window)) return;
-    const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { run(e.target); io.unobserve(e.target); } }), { threshold: .6 });
-    els.forEach(el => io.observe(el));
   }
 
   /* ---------------- Work ---------------- */
