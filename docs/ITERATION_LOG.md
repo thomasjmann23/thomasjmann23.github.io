@@ -2,6 +2,15 @@
 
 Newest first. One entry per run.
 
+## 2026-12-01 — The lab works with a keyboard and a screen reader
+- **Category:** accessibility (backlog #5)
+- **Audit (keyboard + accessibility tree, 1440/390):** tabs, arrow keys and focus moves after each policy step were already sound. Problems found: (1) Inbox triage: the reason shown when you pick a message wasn't announced; and a message still being filed after the ticker paused could remove the row you were on, dropping focus to the page (reproduced on main: 2 of 12 tries). (2) Pause changed its label to "Play" *and* toggled `aria-pressed`, so it read "Play, pressed". (3) The AI use check's case buttons had an `aria-label` that replaced their visible text ("Tax return, own chatbot" was announced only as the long case description), failing WCAG 2.5.3 label-in-name. (4) The outcome was announced twice when answering by keyboard (focused heading + status). (5) Question hints weren't announced. (6) 8-K filters gave no feedback, even when a filter left the list empty.
+- **What:** `.inbox-why` is a polite live region; filing a message keeps focus: a refiled copy of the message you're on takes over focus and pressed state, and the trim at 4 rows skips the row you're on. Pause drops `aria-pressed` (its label says what it will do). Case buttons are named by their visible label plus a visually hidden description. The outcome heading is described by its stamp and reason; the status line now speaks only when a case plays (focus stays on the case button). Each question group is described by its hint. The 8-K filters announce "3 high alerts shown". The command-menu button gets `aria-keyshortcuts` (Ctrl/⌘+K, /) on every page. `check.py` now fails if a button or link's `aria-label` doesn't contain its visible text (ignoring `aria-hidden` hints like ⌘K). No visual change.
+- **PR:** see the PR for daily/2026-12-01-lab-a11y.
+- **Checks:** tools/check.py all pages at 1440/390: ALL CHECKS PASSED (incl. the new label-in-name check). Lab script at 1440/390: focus lost 0 of 12 (main: 2 of 12), live region, filter status, case names, outcome focus/description and case status all as above; no console errors. Screenshots unchanged. Colours unchanged. Lighthouse not re-run (attribute/JS behaviour only; last run 11-30).
+- **Preview:** not republished (optional).
+- **Suggested next:** design polish or SEO/social (backlog #3, static share stubs); content #1 and showcases #2 still need repo access beyond this site's repo.
+
 ## 2026-12-01 — Research: explaining ML credit decisions after the fair-lending rollback
 - **Category:** research (research task, not the daily site loop)
 - **What:** New study `explaining-ml-credit-decisions-fair-lending-rollback` (~7,300 words, 64 sources, 4 hand-written SVG figures: timeline, changed/unchanged matrix, LDA search results, state matrix). Added to the top of `research/index.json`; sitemap and figures.json regenerated. Topic chosen from the 2026-11-28 proposals; queue updated.

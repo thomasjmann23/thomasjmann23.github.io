@@ -664,7 +664,7 @@
     const demos = { 'lab-8k': eightK(), 'lab-inbox': inbox(), 'lab-policy': policy() };
     let paused = false, visible = true, active = 'lab-inbox'; // inbox first until the 8-K feed uses real data
     const sync = () => Object.entries(demos).forEach(([id, d]) => d.allow(!paused && visible && !document.hidden && id === active));
-    const setPaused = v => { paused = v; box.classList.toggle('paused', v); pauseBtn.textContent = v ? 'Play' : 'Pause'; pauseBtn.setAttribute('aria-pressed', String(v)); sync(); };
+    const setPaused = v => { paused = v; box.classList.toggle('paused', v); pauseBtn.textContent = v ? 'Play' : 'Pause'; sync(); }; // the label says what it will do, so no aria-pressed
     const select = (tab, focus, url) => {
       tabs.forEach(t => {
         const on = t === tab;
@@ -748,6 +748,8 @@
       filter = b.dataset.p;
       $$('.demo-filters button').forEach(x => x.setAttribute('aria-pressed', String(x === b)));
       $$('.alert', feed).forEach(li => { li.hidden = filter !== 'all' && li.dataset.p !== filter; });
+      const shown = $$('.alert', feed).filter(li => !li.hidden).length;
+      $('.filter-status').textContent = filter === 'all' ? `Showing all ${shown} alerts` : `${shown} ${filter} alert${shown === 1 ? '' : 's'} shown`;
     });
     return ticker(feed, push, 2600);
   }
@@ -783,9 +785,14 @@
       btn.addEventListener('click', () => showWhy(m, btn));
       const li = h('li', {}, btn), ol = $('ol', lane(m.l));
       li.dataset.s = m.s;
-      $$('li', ol).forEach(x => { if (x.dataset.s === m.s) x.remove(); });
+      // A message filed while someone is on its older copy (or on the row about to
+      // drop off the end) must not take their focus with it.
+      const has = x => x.contains(document.activeElement);
+      let refocus = false;
+      $$('li', ol).forEach(x => { if (x.dataset.s === m.s) { if (has(x)) { refocus = true; btn.setAttribute('aria-pressed', $('button', x).getAttribute('aria-pressed')); } x.remove(); } });
       ol.prepend(li);
-      while (ol.children.length > 4) ol.lastElementChild.remove();
+      while (ol.children.length > 4) [...ol.children].reverse().find(x => !has(x)).remove();
+      if (refocus) btn.focus({ preventScroll: true });
       $('.n', lane(m.l)).textContent = ++counts[m.l];
       if (from && !reduceMotion && li.animate) {
         const to = li.getBoundingClientRect();
@@ -845,19 +852,21 @@
       const yes = h('button', { class: 'btn', type: 'button', text: 'Yes' }), no = h('button', { class: 'btn', type: 'button', text: 'No' });
       yes.addEventListener('click', () => { run++; answer(id, true, true); }); // a click takes over from any case playing
       no.addEventListener('click', () => { run++; answer(id, false, true); });
-      step.replaceChildren(h('div', { class: 'ask', role: 'group', 'aria-labelledby': qid },
+      step.replaceChildren(h('div', { class: 'ask', role: 'group', 'aria-labelledby': qid, 'aria-describedby': qid + '-h' },
         h('p', { class: 'qn', 'aria-hidden': 'true', text: 'Q' + (n + 1) }),
-        h('p', { class: 'qt', id: qid, text: q.q }), h('p', { class: 'hint', text: q.hint }),
+        h('p', { class: 'qt', id: qid, text: q.q }), h('p', { class: 'hint', id: qid + '-h', text: q.hint }),
         h('div', { class: 'answers' }, yes, no)));
       if (focus) yes.focus();
     };
     const verdict = (id, focus) => {
       const o = OUT[id], again = h('button', { class: 'pill', type: 'button', text: 'Start over' });
       again.addEventListener('click', () => reset(true));
-      const head = h('h3', { class: 'out', tabindex: '-1', text: o.h });
+      // Focus lands on the outcome heading, which carries the stamp and reason as its
+      // description; the status line speaks only when a case plays (focus stays put).
+      const head = h('h3', { class: 'out', tabindex: '-1', 'aria-describedby': 'pv-tag pv-why', text: o.h });
       step.replaceChildren(h('div', { class: 'verdict-card ' + o.tone },
-        h('div', { class: 'v-top' }, h('p', { class: 'stamp', text: o.tag }), again), head, h('p', { class: 'why', text: o.t })));
-      status.textContent = `Outcome: ${o.tag}. ${o.h}. ${o.t}`;
+        h('div', { class: 'v-top' }, h('p', { class: 'stamp', id: 'pv-tag', text: o.tag }), again), head, h('p', { class: 'why', id: 'pv-why', text: o.t })));
+      status.textContent = focus ? '' : `Outcome: ${o.tag}. ${o.h}. ${o.t}`;
       if (focus) head.focus();
     };
     const answer = (id, v, focus) => {
@@ -882,7 +891,8 @@
       }, reduceMotion ? 0 : 520 * (i + 1)));
     };
     CASES.forEach(c => {
-      const b = h('button', { class: 'pill', type: 'button', 'aria-pressed': 'false', 'aria-label': c.case, text: c.label });
+      // Visible label first, so the accessible name contains what sighted users see (WCAG 2.5.3).
+      const b = h('button', { class: 'pill', type: 'button', 'aria-pressed': 'false' }, c.label, h('span', { class: 'sr-only', text: ': ' + c.case }));
       b.addEventListener('click', () => play(c, b));
       cases.append(b);
     });
