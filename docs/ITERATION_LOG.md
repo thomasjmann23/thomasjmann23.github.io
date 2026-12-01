@@ -2,6 +2,12 @@
 
 Newest first. One entry per run.
 
+## 2026-12-01 — Research: explaining ML credit decisions after the fair-lending rollback
+- **Category:** research (research task, not the daily site loop)
+- **What:** New study `explaining-ml-credit-decisions-fair-lending-rollback` (~7,300 words, 64 sources, 4 hand-written SVG figures: timeline, changed/unchanged matrix, LDA search results, state matrix). Added to the top of `research/index.json`; sitemap and figures.json regenerated. Topic chosen from the 2026-11-28 proposals; queue updated.
+- **Checks:** tools/check.py and research.html?id=… screenshots at 1440/390 (see PR).
+- **Open items:** unconfirmed points are listed in the queue's Done entry and the paper's limitations section.
+
 ## 2026-11-30 — Reverted: home figures count up again
 - **Category:** motion & transitions (revert)
 - **What:** Thomas preferred the original count-up on the home stats row, so the scroll-driven width-axis animation from #33 is reverted. `site.js` and `style.css` are back to how they were before #33 (`countUp()` restored, the ledger rule/figure keyframes removed). Don't replace the count-up again unless Thomas asks.

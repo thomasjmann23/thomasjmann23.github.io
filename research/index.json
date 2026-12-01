@@ -1,6 +1,22 @@
 {
   "items": [
     {
+      "id": "explaining-ml-credit-decisions-fair-lending-rollback",
+      "title": "Explaining ML credit decisions after the federal fair-lending rollback",
+      "date": "2026-12-01",
+      "status": "Complete",
+      "summary": "What lenders must still do to explain and test machine-learning credit models now that federal regulators have dropped disparate impact. The adverse-action reason rules did not change, several states moved the other way, and the research shows explanation tools vary in accuracy while less discriminatory alternatives are usually there to be found.",
+      "tags": [
+        "AI in lending",
+        "Fair lending",
+        "Explainability",
+        "Adverse action",
+        "Regulation",
+        "Small business"
+      ],
+      "file": "research/explaining-ml-credit-decisions-fair-lending-rollback/index.md"
+    },
+    {
       "id": "cash-flow-underwriting-small-business",
       "title": "Cash-flow underwriting for small business: the evidence, the vendors and the data-access gap",
       "date": "2026-11-28",
