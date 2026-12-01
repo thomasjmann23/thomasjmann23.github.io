@@ -3,7 +3,7 @@
     python tools/check.py [base_url] [outdir]
 
 With no URL it serves the repo locally. For each page and width (1440, 390):
-console errors, layout shift, horizontal overflow, alt text, named controls, aria-labelledby/describedby targets,
+console errors, layout shift, horizontal overflow, alt text, named controls, label in name, aria-labelledby/describedby targets,
 one h1, no skipped heading levels, rendered content (incl. the newest research article), page weight. Also: light + reduced-motion pass,
 command menu opens with Ctrl+K and navigates, theme toggle works,
 résumé PDF is current (tools/resume_pdf.stamp) and its download link works,
@@ -74,6 +74,11 @@ AUDIT = """(sel) => ({
   badRefs: [...document.querySelectorAll('[aria-labelledby], [aria-describedby]')].flatMap(el =>
     ['aria-labelledby', 'aria-describedby'].flatMap(k => (el.getAttribute(k) || '').split(/\\s+/).filter(Boolean)
       .filter(id => !document.getElementById(id)).map(id => `${k}="${id}"`))),
+  // WCAG 2.5.3: an aria-label must contain the words a sighted user sees on the control
+  labelInName: [...document.querySelectorAll('button[aria-label], a[aria-label]')].filter(el => {
+    const c = el.cloneNode(true); c.querySelectorAll('[aria-hidden="true"]').forEach(x => x.remove()); // decorative hints like ⌘K
+    const seen = c.textContent.replace(/\\s+/g, ' ').trim().toLowerCase();
+    return seen && !el.getAttribute('aria-label').toLowerCase().includes(seen); }).map(el => el.outerHTML.slice(0, 80)),
   overflow: document.documentElement.scrollWidth - document.documentElement.clientWidth,
 })"""
 
@@ -111,6 +116,7 @@ def check_page(browser, url, name, sel, width, outdir):
     if a["h1"] != 1: problems.append(f"{tag}: {a['h1']} h1 elements")
     if a["headingSkips"]: problems.append(f"{tag}: heading levels skip {a['headingSkips'][:3]}")
     if a["badRefs"]: problems.append(f"{tag}: aria references to missing ids {a['badRefs'][:3]}")
+    if a["labelInName"]: problems.append(f"{tag}: aria-label hides the visible text {a['labelInName'][:3]}")
     if a["dupIds"]: problems.append(f"{tag}: duplicate ids {a['dupIds']}")
     if not a["rendered"] or a["stillLoading"]: problems.append(f"{tag}: content did not render ({sel})")
     if total["bytes"] > MAX_BYTES: problems.append(f"{tag}: page weight {total['bytes']/1e6:.2f} MB")

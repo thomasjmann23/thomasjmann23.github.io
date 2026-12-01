@@ -39,7 +39,7 @@
           <a href="projects.html">Projects</a>
           <a href="research.html">Research</a>
       </nav>
-      <button class="icon-btn palette-open" type="button" aria-label="Open command menu" aria-haspopup="dialog">
+      <button class="icon-btn palette-open" type="button" aria-label="Open command menu" aria-keyshortcuts="Control+K Meta+K /" aria-haspopup="dialog">
         <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><span class="k-hint" aria-hidden="true">⌘K</span>
       </button>
       <button class="icon-btn theme-toggle" type="button" aria-label="Switch theme">
@@ -66,7 +66,7 @@
             <h2 id="demo-title">The lab</h2>
             <p class="demo-note"><span class="live" aria-hidden="true"></span>Live demos · synthetic data, fictional companies</p>
           </div>
-          <button class="pill demo-pause" type="button" aria-pressed="false">Pause</button>
+          <button class="pill demo-pause" type="button">Pause</button>
         </div>
         <div class="lab-tabs" role="tablist" aria-label="Demos">
           <button type="button" role="tab" id="tab-inbox" aria-controls="lab-inbox" aria-selected="true">Inbox triage</button>
@@ -80,7 +80,7 @@
             <section class="lane hand" aria-labelledby="lane-hand"><h3 id="lane-hand">Hand off <span class="n">0</span></h3><ol></ol></section>
             <section class="lane fyi" aria-labelledby="lane-fyi"><h3 id="lane-fyi">FYI <span class="n">0</span></h3><ol></ol></section>
           </div>
-          <p class="inbox-why">Select a message to see why it landed there.</p>
+          <p class="inbox-why" aria-live="polite">Select a message to see why it landed there.</p>
           <p class="demo-foot">A toy version of the LLM triage I built for a busy lending inbox: every message gets a lane and a one-line reason. Lanes and messages here are illustrative.</p>
         </div>
         <div class="lab-panel" id="lab-8k" role="tabpanel" aria-labelledby="tab-8k" hidden>
@@ -91,6 +91,7 @@
             <button type="button" data-p="info" aria-pressed="false">Info</button>
           </div>
           <ol class="feed" aria-label="Simulated 8-K alerts"></ol>
+          <p class="sr-only filter-status" role="status"></p>
           <p class="demo-foot">Each filing is tagged by its 8-K item and given a priority with a one-line reason, the way a credit team would want it. Select an alert to see why.</p>
         </div>
         <div class="lab-panel" id="lab-policy" role="tabpanel" aria-labelledby="tab-policy" hidden>
