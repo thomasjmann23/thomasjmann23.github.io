@@ -7,14 +7,17 @@ console errors, layout shift, horizontal overflow, alt text, named controls, lab
 one h1, no skipped heading levels, rendered content (incl. the newest research article), page weight. Also: light + reduced-motion pass,
 command menu opens with Ctrl+K and navigates, theme toggle works,
 résumé PDF is current (tools/resume_pdf.stamp) and its download link works,
-sitemap.xml and research/figures.json are current (tools/make_sitemap.py, tools/make_figures.py), detail pages set their own meta + JSON-LD.
+sitemap.xml, research/figures.json and the share pages p/ r/ are current (tools/make_sitemap.py, make_figures.py, make_share.py),
+detail pages set their own meta + JSON-LD and their Copy link points at a share page that carries the item's og:title and forwards back.
 Screenshots go to tools/shots/. Exits 1 if anything fails.
 Needs `pip install playwright`; set PLAYWRIGHT_BROWSERS_PATH=/opt/pw-browsers if Chromium lives there.
 """
 import hashlib
+import html
 import http.server
 import json
 import os
+import re
 import socketserver
 import sys
 import threading
@@ -188,6 +191,19 @@ def main():
             want = {"project": "CreativeWork", "article": "Article"}[name]
             if "?id=" not in m["canon"] or m["desc"].startswith("A project by") or want not in m["ld"] or "INVALID" in m["ld"]:
                 problems.append(f"{name}: per-item meta/JSON-LD missing ({m})")
+            # Share stub: the Copy link button points at it, it carries the item's own og:title without JS,
+            # and a visitor lands back on this page
+            title, here = pg.title(), pg.url
+            share = pg.evaluate("document.querySelector('.hero-row .share')?.title || ''")
+            stub = share.replace("https://thomasjmann23.github.io/", base, 1)
+            r = pg.request.get(stub) if share else None
+            og = re.search(r'property="og:title" content="([^"]*)"', r.text()) if r and r.status == 200 else None
+            if not og or html.unescape(og.group(1)) != title:
+                problems.append(f"{name}: share page missing or without the item's og:title ({share})")
+            else:
+                pg.goto(stub, wait_until="networkidle")
+                if pg.url != here:
+                    problems.append(f"{name}: share page did not forward to the item ({pg.url})")
 
         # Résumé PDF: shown on the real site and served
         pg.goto(base + "work.html", wait_until="networkidle")
@@ -211,6 +227,9 @@ def main():
     import make_figures
     if not make_figures.is_current():
         problems.append("research/figures.json is stale: run python3 tools/make_figures.py")
+    import make_share
+    if not make_share.is_current():
+        problems.append("share pages (p/, r/) are stale: run python3 tools/make_share.py")
     print("\n".join(problems) if problems else "ALL CHECKS PASSED")
     sys.exit(1 if problems else 0)
 

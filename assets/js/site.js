@@ -201,6 +201,24 @@
     document.head.append(h('script', { type: 'application/ld+json', text: JSON.stringify(ld) }));
   }
 
+  // Detail pages share a static stub (p/<id>.html, r/<id>.html, tools/make_share.py) whose og:* tags are in
+  // plain HTML, so LinkedIn or Slack show the item's own title and summary; the stub forwards to the real page
+  function shareLink(kind, id) {
+    const url = `${SITE}${kind}/${encodeURIComponent(id)}.html`;
+    const label = h('span', { text: 'Copy link' }), status = h('span', { class: 'sr-only', role: 'status' });
+    const btn = h('button', { class: 'share', type: 'button', title: url }, label);
+    let t;
+    btn.addEventListener('click', async () => {
+      let ok = true;
+      try { await navigator.clipboard.writeText(url); } catch (e) { ok = false; }
+      label.textContent = ok ? 'Link copied' : url; btn.classList.toggle('long', !ok);
+      status.textContent = ok ? 'Link copied' : 'Copy this link: ' + url;
+      clearTimeout(t); t = setTimeout(() => { label.textContent = 'Copy link'; btn.classList.remove('long'); status.textContent = ''; }, ok ? 2400 : 8000);
+    });
+    return h('div', { class: 'hero-top enter' }, btn, status);
+  }
+  const heroTop = (back, share) => h('div', { class: 'hero-row' }, back, share);
+
   async function copyEmail(email) {
     const out = $('.copy-status');
     try { await navigator.clipboard.writeText(email); if (out) out.textContent = 'Copied ' + email; }
@@ -406,7 +424,7 @@
     addLd({ '@type': 'CreativeWork', name: p.name, description: p.description, url: SITE + path, keywords: p.skills.join(', '), creator: author(d) });
     host.replaceChildren(
       h('header', { class: 'detail-hero' },
-        h('a', { class: 'back enter', href: 'projects.html' }, arrow('←'), 'All projects'),
+        heroTop(h('a', { class: 'back enter', href: 'projects.html' }, arrow('←'), 'All projects'), shareLink('p', p.id)),
         h('h1', { text: p.name }),
         h('p', { class: 'tag alt enter', style: '--d:1', text: p.tagline })),
       h('div', { class: 'detail-grid' },
@@ -555,7 +573,7 @@
       datePublished: item.date, keywords: (item.tags || []).join(', '), author: author(d), image: SITE + 'assets/og.png' });
     host.replaceChildren(h('article', { class: 'wrap' },
       h('header', { class: 'detail-hero' },
-        h('a', { class: 'back enter', href: 'research.html' }, arrow('←'), 'All research'),
+        heroTop(h('a', { class: 'back enter', href: 'research.html' }, arrow('←'), 'All research'), shareLink('r', item.id)),
         h('p', { class: 'note enter', text: [item.date, item.status].filter(Boolean).join(' · ') }),
         h('h1', { class: 'page-title', 'data-morph': 'r', text: item.title, style: `view-transition-name: r-${item.id}` }),
         item.summary ? h('p', { class: 'tag alt enter', style: '--d:1', text: item.summary }) : null),
