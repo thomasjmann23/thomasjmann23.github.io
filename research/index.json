@@ -5,6 +5,7 @@
       "title": "Explaining ML credit decisions after the federal fair-lending rollback",
       "date": "2026-12-01",
       "status": "Complete",
+      "kind": "lending",
       "summary": "What lenders must still do to explain and test machine-learning credit models now that federal regulators have dropped disparate impact. The adverse-action reason rules did not change, several states moved the other way, and the research shows explanation tools vary in accuracy while less discriminatory alternatives are usually there to be found.",
       "tags": [
         "AI in lending",
@@ -21,6 +22,7 @@
       "title": "Cash-flow underwriting for small business: the evidence, the vendors and the data-access gap",
       "date": "2026-11-28",
       "status": "Complete",
+      "kind": "lending",
       "summary": "What public research, vendors and regulators say about underwriting small-business loans from bank-account data. Independent studies find modest gains concentrated in young, low-score firms; vendor claims are far larger and unverified; and business accounts have no federal data-access right.",
       "tags": [
         "AI in lending",
@@ -37,6 +39,7 @@
       "title": "AI-forged documents in small-business lending: how big the problem is and what still works",
       "date": "2026-11-25",
       "status": "Complete",
+      "kind": "lending",
       "summary": "What regulators, auditors, researchers and detection vendors have published on AI-assisted forgery of bank statements, tax returns and identity documents in small-business and SBA lending. Every prevalence figure is a vendor's own, human reviewers caught little in the one controlled test, and source data such as IRS transcripts remains the strongest control.",
       "tags": [
         "AI in lending",
@@ -52,6 +55,7 @@
       "title": "What AI tells small-business borrowers: loan information, pricing and fair lending",
       "date": "2026-11-22",
       "status": "Complete",
+      "kind": "lending",
       "summary": "How chatbots, marketplaces, accounting platforms and lenders' own assistants change what small-business owners can learn about loan options, prices and eligibility, and why fair-lending and disclosure rules reach only some of them. Usage figures and product claims are mostly self-reported, and the public data that could measure outcomes is being cut back.",
       "tags": [
         "AI in lending",
@@ -67,6 +71,7 @@
       "title": "AI in SBA lending: where it is used, what the rules say, and the risks",
       "date": "2026-11-19",
       "status": "Complete",
+      "kind": "lending",
       "summary": "Where lenders, vendors and the SBA itself use AI across the 7(a) and 504 process, from intake to servicing, and how SOP 50 10 8.1, the LSP rules and the guaranty already constrain it. The public deployments cluster in loans of $350,000 or less, and every performance figure is the lender's or vendor's own.",
       "tags": [
         "AI in lending",
@@ -82,6 +87,7 @@
       "title": "TD Credit Assist and the rise of AI copilots for credit analysts",
       "date": "2026-11-16",
       "status": "Complete",
+      "kind": "lending",
       "summary": "What TD Bank U.S. has disclosed about Credit Assist, its October 2026 multi-agent tool that drafts commercial credit memos, how it compares with DBS and vendor copilots, and the governance banks put around such tools. Every performance figure is TD's own, from pre-launch testing, and US model risk guidance leaves these tools out of scope.",
       "tags": [
         "AI in lending",
@@ -97,6 +103,7 @@
       "title": "AI-first banks in small-business lending: Live Oak, Huntington and Casca",
       "date": "2026-11-13",
       "status": "Complete",
+      "kind": "lending",
       "summary": "What Live Oak, Huntington and other US banks have publicly launched to put AI into small-business and SBA lending, and what they report. The Huntington–Casca link is confirmed but unexplained in public, Live Oak's Casca rollout is still a pilot, and no bank has yet published a measured result.",
       "tags": [
         "AI in lending",
@@ -112,6 +119,7 @@
       "title": "Lumos and alternative credit scoring for small business",
       "date": "2026-11-10",
       "status": "Complete",
+      "kind": "lending",
       "summary": "What Lumos (Lumos Data) is, how its expected-loss score is built and what it does not disclose, set against bureau scores, cash-flow scoring and FICO SBSS, which the SBA stopped using for 7(a) Small Loans in March 2026. Independent studies show real but modest gains from alternative data, concentrated in thin-file borrowers.",
       "tags": [
         "Credit scoring",
@@ -126,6 +134,7 @@
       "title": "OCR spreading tools vs LLMs for financial statement extraction",
       "date": "2026-11-10",
       "status": "Complete",
+      "kind": "lending",
       "summary": "Compares dedicated auto-spreading tools with general LLM extraction on accuracy, failure modes, auditability, cost and validation, using public benchmarks, vendor materials and US guidance. The best LLMs now read financial pages as well as good OCR, but their errors are silent, so the controls around the extractor matter more than the engine.",
       "tags": [
         "Credit",

@@ -200,6 +200,7 @@ def main():
                 problems.append(f"résumé PDF not served ({r.status})")
         browser.close()
 
+    studies_all = json.loads((ROOT / "research/index.json").read_text()).get("items", [])
     stamp = ROOT / "tools/resume_pdf.stamp"
     want = hashlib.sha256((ROOT / "content/resume.json").read_bytes()).hexdigest()
     if not stamp.exists() or stamp.read_text().strip() != want:
@@ -208,6 +209,10 @@ def main():
     import make_sitemap
     if not make_sitemap.is_current():
         problems.append("sitemap.xml is stale: run python3 tools/make_sitemap.py")
+    # research kinds: every study is "lending" or "thought" (missing counts as lending)
+    for it in studies_all:
+        if it.get("kind", "lending") not in ("lending", "thought"):
+            problems.append(f"research/index.json: {it.get('id')} has kind {it.get('kind')!r}; use 'lending' or 'thought'")
     import make_figures
     if not make_figures.is_current():
         problems.append("research/figures.json is stale: run python3 tools/make_figures.py")

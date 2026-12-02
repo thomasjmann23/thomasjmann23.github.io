@@ -458,6 +458,14 @@ kbd { font: 500 11px var(--mono); padding: 1px 5px; border-radius: 3px; border: 
 .empty { padding: 40px 0; border-top: 1px solid var(--ink); color: var(--muted); max-width: 60ch; }
 .empty h2 { color: var(--ink); font-size: 26px; font-stretch: 112%; margin-bottom: 8px; }
 .r-card .meta { font: 12.5px var(--mono); color: var(--faint); }
+/* Kind label: lending studies are plain ink-grey, thought papers carry the pen accent so the two lanes read apart */
+.r-card .meta .kind { color: var(--muted); }
+.r-card .meta .kind.thought { color: var(--accent); }
+.r-filters { margin-bottom: 8px; }
+.r-filters .filters { align-items: center; margin-bottom: 8px; }
+.filter-label { min-width: 3.4rem; font: 12px var(--mono); color: var(--muted); letter-spacing: .04em; text-transform: uppercase; }
+.pill .ct { margin-left: 7px; font: 11.5px var(--mono); opacity: .7; }
+.r-index li[hidden] { display: none; }
 /* Research index as a ledger: newest study leads, older ones are ruled rows */
 .r-index { list-style: none; margin: 0; padding: 0; border-bottom: 1px solid var(--line-2); }
 .r-index .r-card { grid-template-columns: 9.5rem minmax(0, 1fr) minmax(0, 17rem); column-gap: 32px; padding: 22px 0 24px; }
