@@ -2,6 +2,15 @@
 
 Newest first. One entry per run.
 
+## 2026-12-02 — Shared project and study links show their own preview
+- **Category:** SEO/meta/social (backlog #3)
+- **Problem:** project and article pages set their title, description and og:* tags with JavaScript. LinkedIn, Slack, iMessage and X don't run JS, so a shared `project.html?id=…` or `research.html?id=…` link always showed the generic home card.
+- **What:** New `tools/make_share.py` writes a tiny static page per item, `p/<id>.html` (7 projects) and `r/<id>.html` (9 studies), generated from resume.json and research/index.json like the sitemap. Each carries the item's own title, description, og:type, og:url and twitter card in plain HTML, keeps the real page as canonical (so search engines index that, not the stub), and forwards visitors at once (`location.replace`, hash kept; `noscript` meta refresh and a plain link as fallbacks). Project and article heroes get a quiet mono "Copy link" button opposite "← All projects/research" that copies the share URL; it says "Link copied" (also announced), or shows the URL to copy by hand if the clipboard is blocked. `check.py` fails if share pages are stale or orphaned, and checks that each detail page's button points at a page whose og:title matches the item and forwards back. RESEARCH_CONTRACT.md and DAILY_INSTRUCTIONS.md tell both agents to re-run it with the sitemap.
+- **PR:** see the PR for daily/2026-12-02-share-pages.
+- **Checks:** tools/check.py all pages at 1440/390: ALL CHECKS PASSED (incl. the new share-page checks). Playwright at 1440 light / 390 dark: button reached by Tab with the cobalt focus ring, Enter copies the right URL, status announced, no console errors; clipboard-blocked fallback wraps without horizontal overflow; `r/<id>.html#x` lands on `research.html?id=<id>#x`. Screenshots reviewed. Colours are existing tokens (`--muted`, `--accent`; same as the back link). Lighthouse (mobile, project page): 98/100/100/100.
+- **Preview:** not republished (optional).
+- **Suggested next:** interactivity (backlog #3, pin an 8-K alert) or per-item share images (#4); content #1 and showcases #2 still need repo access beyond this site's repo.
+
 ## 2026-12-01 — The lab works with a keyboard and a screen reader
 - **Category:** accessibility (backlog #5)
 - **Audit (keyboard + accessibility tree, 1440/390):** tabs, arrow keys and focus moves after each policy step were already sound. Problems found: (1) Inbox triage: the reason shown when you pick a message wasn't announced; and a message still being filed after the ticker paused could remove the row you were on, dropping focus to the page (reproduced on main: 2 of 12 tries). (2) Pause changed its label to "Play" *and* toggled `aria-pressed`, so it read "Play, pressed". (3) The AI use check's case buttons had an `aria-label` that replaced their visible text ("Tax return, own chatbot" was announced only as the long case description), failing WCAG 2.5.3 label-in-name. (4) The outcome was announced twice when answering by keyboard (focused heading + status). (5) Question hints weren't announced. (6) 8-K filters gave no feedback, even when a filter left the list empty.
