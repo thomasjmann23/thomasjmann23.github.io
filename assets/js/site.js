@@ -516,47 +516,118 @@
   }
 
   /* ---------------- Research ---------------- */
+  // Two kinds of paper. "lending" = the automatic lending / SBA studies; "thought" = Thomas's own papers, written on demand.
+  // An item without `kind` counts as lending, so older entries need no change.
+  const KINDS = { lending: 'Lending & SBA', thought: 'Thought papers' };
+  const KIND_ONE = { lending: 'Lending & SBA study', thought: 'Thought paper' };
+  const kindOf = x => (x && x.kind === 'thought' ? 'thought' : 'lending');
+
   function renderResearch(d) {
     const host = $('[data-render="research"]'), items = d.research, id = params.get('id');
     const item = id && items.find(x => x.id === id);
     if (item) return renderArticle(host, item, d);
     if (id) setMeta({ title: 'Research · Thomas Mann', noindex: true });
+
+    const lis = items.map((x, i) => {
+      const k = kindOf(x);
+      const li = h('li', { class: 'reveal' },
+        // named by the title, described by file number, kind, date, status and the full summary
+        // (the summary is clamped to 3 lines on phones; the description keeps all of it)
+        h('a', { class: 'card r-card', href: `research.html?id=${encodeURIComponent(x.id)}`, 'aria-labelledby': `rt-${x.id}`, 'aria-describedby': `rm-${x.id} rs-${x.id}` },
+          h('span', { class: 'meta', id: `rm-${x.id}` },
+            h('span', { class: 'no', text: `No. ${String(items.length - i).padStart(2, '0')}` }),
+            h('span', { class: `kind ${k}`, text: KIND_ONE[k] }),
+            x.date ? h('span', { text: x.date }) : null,
+            x.status ? h('span', { class: 'st', text: x.status }) : null),
+          h('div', { class: 'body' },
+            h('h3', { id: `rt-${x.id}`, text: x.title, style: `view-transition-name: r-${x.id}` }),
+            h('p', { id: `rs-${x.id}`, text: x.summary })),
+          h('div', { class: 'side' },
+            x.tags ? h('ul', { class: 'chips' }, x.tags.map(t => h('li', { class: 'chip', text: t }))) : null,
+            h('span', { class: 'go' }, h('span', { text: 'Read' }), arrow()))));
+      li.dataset.kind = k;
+      li.dataset.tags = (x.tags || []).join('|');
+      return li;
+    });
+
+    // Filters: one row for the kind of paper, one for topics (tags, most used first). Both narrow the same list.
+    const kindCount = k => items.filter(x => kindOf(x) === k).length;
+    const tagCount = {};
+    items.forEach(x => (x.tags || []).forEach(t => { tagCount[t] = (tagCount[t] || 0) + 1; }));
+    const tagList = Object.keys(tagCount).sort((a, b) => tagCount[b] - tagCount[a] || a.localeCompare(b));
+    const pill = (v, label, n) => h('button', { class: 'pill', type: 'button', 'data-v': v, 'aria-pressed': 'false' }, label, n == null ? null : h('span', { class: 'ct', text: String(n) }));
+    const kindBtns = [pill('all', 'All papers', items.length), ...Object.keys(KINDS).map(k => pill(k, KINDS[k], kindCount(k)))];
+    // Topics used by more than one paper show first; the long tail sits behind "More topics" (a selected tag always shows)
+    const mainTags = tagList.filter(t => tagCount[t] > 1), tailTags = tagList.filter(t => tagCount[t] === 1);
+    const tagBtns = [pill('', 'All topics'), ...mainTags.map(t => pill(t, t, tagCount[t])), ...tailTags.map(t => pill(t, t, tagCount[t]))];
+    const tailBtns = tagBtns.filter(b => tailTags.includes(b.dataset.v));
+    const more = tailTags.length ? h('button', { class: 'pill more', type: 'button', 'aria-expanded': 'false' }) : null;
+    let open = false;
+    const status = h('p', { class: 'filter-status', role: 'status', 'aria-live': 'polite' });
+    const list = h('ol', { class: 'r-index' }, lis);
+    const state = { kind: 'all', tag: '' };
+    const apply = () => {
+      let shown = 0, lead = null;
+      lis.forEach(li => {
+        const hit = (state.kind === 'all' || li.dataset.kind === state.kind) && (!state.tag || li.dataset.tags.split('|').includes(state.tag));
+        li.hidden = !hit;
+        li.classList.remove('lead');
+        if (hit) { shown++; lead ||= li; }
+        li.querySelectorAll('.chip').forEach(c => c.classList.toggle('on', !!state.tag && c.textContent === state.tag));
+      });
+      if (lead) lead.classList.add('lead');
+      kindBtns.forEach(b => b.setAttribute('aria-pressed', String(b.dataset.v === state.kind)));
+      tagBtns.forEach(b => b.setAttribute('aria-pressed', String(b.dataset.v === state.tag)));
+      tailBtns.forEach(b => { b.hidden = !open && b.dataset.v !== state.tag; });
+      if (more) { more.setAttribute('aria-expanded', String(open)); more.textContent = open ? 'Fewer topics' : `More topics (${tailTags.length})`; }
+      const what = { all: 'papers', lending: 'Lending & SBA studies', thought: 'thought papers' }[state.kind], tagged = state.tag ? ` tagged ${state.tag}` : '';
+      status.textContent = !shown ? `No ${what}${tagged} yet.` : shown === items.length ? `All ${shown} papers` : `${shown} of ${items.length} papers: ${what}${tagged}`;
+      // keep the filter in the address so a filtered view can be linked
+      const u = new URL(location.href);
+      state.kind === 'all' ? u.searchParams.delete('type') : u.searchParams.set('type', state.kind);
+      state.tag ? u.searchParams.set('tag', state.tag) : u.searchParams.delete('tag');
+      history.replaceState(history.state, '', u);
+    };
+    const t0 = params.get('type'), g0 = params.get('tag');
+    if (KINDS[t0]) state.kind = t0;
+    if (g0 && tagCount[g0]) state.tag = g0;
+
     host.replaceChildren(
       h('header', { class: 'wrap page-head' },
         h('p', { class: 'label enter', text: 'Research' }),
         h('h1', { class: 'page-title enter', style: '--d:1' }, 'Notes from ', h('span', { class: 'alt', text: 'the frontier.' })),
-        h('p', { class: 'enter', style: '--d:2', text: 'Longer investigations into AI in banking and credit, AI governance, and how people adopt (and misuse) AI tools.' })),
+        h('p', { class: 'enter', style: '--d:2', text: 'Two kinds of paper. Lending & SBA studies look at AI in credit, small-business lending and governance from public sources. Thought papers are my own longer arguments about what AI changes.' })),
       h('section', { class: 'wrap', 'aria-labelledby': 'studies-h' },
-        h('h2', { class: 'sr-only', id: 'studies-h', text: 'Studies' }),
+        h('h2', { class: 'sr-only', id: 'studies-h', text: 'Papers' }),
         items.length
-          // a ledger, newest first: the latest study leads, older ones are ruled rows with a file number
-          ? h('ol', { class: 'r-index' }, items.map((x, i) => h('li', { class: i ? 'reveal' : 'lead reveal' },
-              // named by the title, described by file number, date, status and the full summary
-              // (the summary is clamped to 3 lines on phones; the description keeps all of it)
-              h('a', { class: 'card r-card', href: `research.html?id=${encodeURIComponent(x.id)}`, 'aria-labelledby': `rt-${x.id}`, 'aria-describedby': `rm-${x.id} rs-${x.id}` },
-                h('span', { class: 'meta', id: `rm-${x.id}` },
-                  h('span', { class: 'no', text: `No. ${String(items.length - i).padStart(2, '0')}` }),
-                  x.date ? h('span', { text: x.date }) : null,
-                  x.status ? h('span', { class: 'st', text: x.status }) : null),
-                h('div', { class: 'body' },
-                  h('h3', { id: `rt-${x.id}`, text: x.title, style: `view-transition-name: r-${x.id}` }),
-                  h('p', { id: `rs-${x.id}`, text: x.summary })),
-                h('div', { class: 'side' },
-                  x.tags ? h('ul', { class: 'chips' }, x.tags.map(t => h('li', { class: 'chip', text: t }))) : null,
-                  h('span', { class: 'go' }, h('span', { text: 'Read' }), arrow()))))))
+          // a ledger, newest first: the latest paper leads, older ones are ruled rows with a file number
+          ? [h('div', { class: 'r-filters' },
+              h('div', { class: 'filters', role: 'group', 'aria-label': 'Kind of paper' }, h('span', { class: 'filter-label', text: 'Kind' }), ...kindBtns),
+              h('div', { class: 'filters', role: 'group', 'aria-label': 'Topic' }, h('span', { class: 'filter-label', text: 'Topic' }), ...tagBtns, more),
+              status), list]
           : h('div', { class: 'empty enter', style: '--d:3' }, h('h2', { text: 'First studies in progress' }),
               h('p', { text: 'Research projects will appear here as they are completed.' }))));
+    if (items.length) {
+      host.querySelector('.r-filters').addEventListener('click', e => {
+        const b = e.target.closest('button'); if (!b) return;
+        if (b === more) open = !open;
+        else if (kindBtns.includes(b)) state.kind = b.dataset.v;
+        else state.tag = b.dataset.v;
+        apply();
+      });
+      apply();
+    }
   }
 
   async function renderArticle(host, item, d) {
     const path = `research.html?id=${encodeURIComponent(item.id)}`;
     setMeta({ title: `${item.title} · Thomas Mann`, description: item.summary, path, type: 'article' });
     addLd({ '@type': 'Article', headline: item.title, description: item.summary, url: SITE + path, mainEntityOfPage: SITE + path,
-      datePublished: item.date, keywords: (item.tags || []).join(', '), author: author(d), image: SITE + 'assets/og.png' });
+      datePublished: item.date, articleSection: KIND_ONE[kindOf(item)], keywords: (item.tags || []).join(', '), author: author(d), image: SITE + 'assets/og.png' });
     host.replaceChildren(h('article', { class: 'wrap' },
       h('header', { class: 'detail-hero' },
         h('a', { class: 'back enter', href: 'research.html' }, arrow('←'), 'All research'),
-        h('p', { class: 'note enter', text: [item.date, item.status].filter(Boolean).join(' · ') }),
+        h('p', { class: 'note enter', text: [KIND_ONE[kindOf(item)], item.date, item.status].filter(Boolean).join(' · ') }),
         h('h1', { class: 'page-title', 'data-morph': 'r', text: item.title, style: `view-transition-name: r-${item.id}` }),
         item.summary ? h('p', { class: 'tag alt enter', style: '--d:1', text: item.summary }) : null),
       // aria-busy reserves a screen of height (CSS) so the footer stays below the fold until the body lands
@@ -592,7 +663,7 @@
       { t: 'Projects', s: 'page', run: go('projects.html') },
       { t: 'Research', s: 'page', run: go('research.html') },
       ...d.projects.map(p => ({ t: p.name, s: 'project', k: p.tagline + ' ' + p.skills.join(' '), run: go(projectUrl(p.id)) })),
-      ...d.research.map(r => ({ t: r.title, s: 'research', run: go(`research.html?id=${encodeURIComponent(r.id)}`) })),
+      ...d.research.map(r => ({ t: r.title, s: kindOf(r) === 'thought' ? 'thought paper' : 'research', k: (r.tags || []).join(' '), run: go(`research.html?id=${encodeURIComponent(r.id)}`) })),
       ...LAB.map(([id, name, k]) => ({ t: 'The lab: ' + name, s: 'demo', k: k + ' lab demo', owns: !!labJump,
         run: labJump ? () => labJump(id, { scroll: true, focus: true, url: true }) : go('index.html#' + id) })),
       { t: 'Email Thomas', s: 'action', run: () => { location.href = 'mailto:' + d.contact.email; } },

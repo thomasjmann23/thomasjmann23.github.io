@@ -2,6 +2,13 @@
 
 Newest first. One entry per run.
 
+## 2026-12-01 — Research page: two kinds of paper, with Kind and Topic filters
+- **Category:** research section (structure), done on request, not a daily-loop pick.
+- **What:** each study in `research/index.json` now has `kind` (`lending` or `thought`; missing counts as lending). `research.html` shows a Kind row (All papers, Lending & SBA, Thought papers) and a Topic row built from the tags (most used first, single-use tags behind "More topics"). Cards and articles carry a kind label, thought papers in the accent colour. Filters are linkable (`?type=`, `?tag=`), keep file numbers stable and move the lead style to the first visible paper. Command menu lists thought papers as such and matches on tags. `tools/check.py` fails on an unknown `kind`.
+- **Docs:** `RESEARCH_QUEUE.md` now has an automatic lane (lending and SBA) and an on-demand lane (thought papers); `RESEARCH_CONTRACT.md` documents `kind`, the filters and the thought-paper rules (written only on request, PR left open for review).
+- **Checks:** `tools/check.py` ALL CHECKS PASSED; filters tested at 1440 and 390 with a temporary thought paper (kept out of the commit): kind, tag, combined, empty result, deep links and no console errors.
+- **Suggested next:** none; the daily site task owns later design polish of the filter row.
+
 ## 2026-12-01 — The lab works with a keyboard and a screen reader
 - **Category:** accessibility (backlog #5)
 - **Audit (keyboard + accessibility tree, 1440/390):** tabs, arrow keys and focus moves after each policy step were already sound. Problems found: (1) Inbox triage: the reason shown when you pick a message wasn't announced; and a message still being filed after the ticker paused could remove the row you were on, dropping focus to the page (reproduced on main: 2 of 12 tries). (2) Pause changed its label to "Play" *and* toggled `aria-pressed`, so it read "Play, pressed". (3) The AI use check's case buttons had an `aria-label` that replaced their visible text ("Tax return, own chatbot" was announced only as the long case description), failing WCAG 2.5.3 label-in-name. (4) The outcome was announced twice when answering by keyboard (focused heading + status). (5) Question hints weren't announced. (6) 8-K filters gave no feedback, even when a filter left the list empty.

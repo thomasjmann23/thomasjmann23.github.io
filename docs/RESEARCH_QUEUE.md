@@ -1,15 +1,22 @@
 # Research queue
 
-The research task (every three days) takes the first unchecked topic, writes one long-form paper, and checks it off with the date and study id. Thomas may add, remove or reorder topics at any time; follow the current order. When the queue is empty, propose 3 new topics in the run summary and pick the strongest one that fits the themes below.
+The site has two kinds of paper, set by `kind` in `research/index.json` (see `docs/RESEARCH_CONTRACT.md`). Each has its own lane below.
 
-Themes: AI in credit and lending, SBA lending with AI, document extraction (OCR vs LLMs), credit scoring models, AI-first banks, access to information for small businesses.
+- **Lending & SBA studies** (`kind: "lending"`) are automatic. The research task (every three days) takes the first unchecked topic in the automatic lane, writes one long-form paper, and checks it off with the date and study id. Thomas may add, remove or reorder topics at any time; follow the current order. When the lane is empty, propose 3 new topics in the run summary and pick the strongest one that fits the themes below.
+- **Thought papers** (`kind: "thought"`) are on demand. They are Thomas's own arguments, so the automatic task never touches this lane. A thought paper is written only when Thomas asks for one (by naming a topic or by adding a brief here and starting the on-demand task), and its PR stays open for his review.
 
-## Topics
+Themes for the automatic lane: AI in credit and lending, SBA lending with AI, document extraction (OCR vs LLMs), credit scoring models, AI-first banks, access to information for small businesses.
+
+## Automatic lane: Lending & SBA studies
 (Empty. The next run proposes three topics in its summary and picks the strongest; Thomas may add topics here.)
 
 Proposed 2026-11-28, not yet chosen: what the SBA's March 2026 retirement of the SBSS score changed for 7(a) Small underwriting; LLM agents in commercial loan servicing and covenant monitoring.
 
+## On-demand lane: Thought papers
+(Empty. Add a brief here as `- [ ] **Title.** Thesis, outline, sources to use, length.` and start the on-demand task, or give the task the topic directly.)
+
 ## Done
+Entries for thought papers end with `(thought)`; all earlier ones are lending studies.
 - [x] **Explaining ML credit decisions after the federal fair-lending rollback** (chosen by the run from the 2026-11-28 proposals; queue was empty). What changed (EO 14281, CFPB guidance withdrawal, the 2026 Reg B final rule, OCC/FDIC exam changes, SR 26-2), what did not (§1002.9 reasons, business-credit notice tiers, FCRA key factors), state divergence (MA Earnest, NJ, NY DFS, CA CPPA, CO SB 26-189, TX) and the evidence on explanation tools and LDA searches. Done 2026-12-01, id `explaining-ml-credit-decisions-fair-lending-rollback`. Note: the Reg B final rule's page cite (91 FR 21620) is read from a PDF header; the Federal Register lists Circulars 2022-03 and 2023-03 as withdrawn but NCLC lists only 2022-03; no HUD final rule or Federal Reserve exam change was found; Colorado's AG rules were adopted Nov 19, 2026 but filing is unconfirmed; the NJ rule, NY DFS letter and FTC guarantor view were read through secondary summaries; NFHA v. CFPB is undecided; vendor claims (FairPlay, Zest, FICO, SolasAI) are self-reported.
 - [x] **Cash-flow underwriting with bank-account data for small business** (chosen by the run from the 2026-11-25 proposals; queue was empty). The evidence that account data predicts small-business default, the vendors (Experian, Plaid, FICO, Nova Credit), data-access rules (Section 1033, aggregator fees, SBA statement rule) and fair-lending changes. Done 2026-11-28, id `cash-flow-underwriting-small-business`. Note: the only independent evidence is the FinRegLab study and NBER w33367, which share researchers and apparently the same two fintech lenders' loans; all vendor lift figures are self-reported; the new Section 1033 proposal was still at OIRA in the latest source (Aug 2026); whether the 2019 interagency alternative-data statement survived the CFPB's 2025 withdrawals could not be confirmed; JPMorgan's use of Nova Credit is not confirmed to cover small-business credit.
 - [x] **AI-forged documents in small-business lending** (chosen by the run from the themes; queue was empty). How big AI-assisted forgery of bank statements, tax returns and IDs is, how well people and software detect it, and which controls still work. Done 2026-11-25, id `ai-forged-documents-small-business-lending`. Note: every prevalence rate is a detection vendor's own (Inscribe, Resistant AI, Ocrolus) with no published false-positive rates; the only human-review test is a 3-reviewer study by Scam.ai staff; the FinCEN alert PDF could not be retrieved, so its red flags come from Ballard Spahr and NASCUS summaries; the CBA A$1bn case and AI's role in it are press-reported, not confirmed by CBA.

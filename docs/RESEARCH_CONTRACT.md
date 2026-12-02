@@ -19,6 +19,7 @@ research/
       "title": "How accurate are LLM-drafted credit memos?",
       "date": "2026-11-15",
       "status": "Complete",
+      "kind": "lending",
       "summary": "One or two sentences shown on the card and under the title.",
       "tags": ["Credit", "LLMs", "Evaluation"],
       "file": "research/llm-credit-memo-accuracy/index.md"
@@ -28,7 +29,20 @@ research/
 ```
 - `id`: lowercase letters, digits and hyphens; unique; stable (it's in the URL `research.html?id=<id>`).
 - Newest first. `status` is free text, e.g. "Complete", "In progress", "Working paper".
+- `kind` is `"lending"` (the automatic lending and SBA studies) or `"thought"` (Thomas's own papers, written on demand). Always set it. An entry without it counts as lending, and `tools/check.py` fails on any other value.
+- `tags` are shown on the card and become the Topic filter on `research.html`. Reuse an existing tag spelling (look at the current index) before inventing a new one; use Title Case for short names ("Fair lending") and keep to 3 to 6 tags per paper.
 - `file` is a path relative to the site root.
+
+## The Research page
+`research.html` shows every paper as a ledger and filters it two ways: **Kind** (All papers, Lending & SBA, Thought papers) and **Topic** (every tag in use, most used first). The filters also read `?type=lending|thought` and `?tag=<tag>` so a filtered view can be linked. Each card and article carries a kind label (accent colour for thought papers). No HTML change is needed when a paper is added: it appears in the right lane from its `kind` and `tags`.
+
+## Thought papers
+A thought paper is an argued essay in Thomas's name, so the rules differ from the automatic studies:
+- Written only on request, from a brief in `docs/RESEARCH_QUEUE.md` or one given in the request. Never picked by the automatic task.
+- The thesis and structure come from the brief. Do not change the argument; research supports it and the paper presents the opposing view fairly.
+- First person is fine when the brief calls for it. Do not invent experiences, employers, results or opinions of Thomas that are not in the brief or the site's sources.
+- Open the PR but do **not** merge it. Thomas reviews, then asks for the merge. Set `status` to "Draft" until then and "Complete" on merge.
+- The same sourcing rules apply (primary sources first, every claim stated by a source, short quotes only), and the paper discloses any involvement of an AI system in the work it discusses.
 
 ## Article Markdown
 - Standard Markdown (rendered with `marked`, sanitised with DOMPurify, so no scripts or iframes).
