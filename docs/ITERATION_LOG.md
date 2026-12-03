@@ -2,6 +2,15 @@
 
 Newest first. One entry per run.
 
+## 2026-12-03 — Pin an 8-K alert above the live feed
+- **Category:** interactivity (backlog #3)
+- **Problem:** the 8-K demo kept pushing new alerts in at the top, so an alert you wanted to keep an eye on slid down and dropped off the end of the feed after a few ticks.
+- **What:** Each alert has a small mono "Pin" toggle (pushpin icon, `aria-pressed`, named "Pin HRBR alert, Item 4.02") beside the row. A pinned alert moves to the top of the feed with a short FLIP glide, gets the cobalt wash, and an ink rule under the last pin marks where the live stream starts; new alerts arrive below the pins, and trimming the feed never drops a pinned row or the row you're on. Up to two pins (three filled the whole feed on a phone); pinning a third unpins the oldest. Unpinning puts the row back at the top of the stream. Moving a row keeps keyboard focus on its button and resets the clipped feed to the top so the pin is in view. Every pin/unpin is announced through the existing status region ("TLLS pinned. PNLK unpinned to make room. 2 pinned above the feed."). Filters still apply to pinned rows. Reduced motion: no glide, rows just move. Demo footnote mentions pinning.
+- **PR:** see the PR for daily/2026-12-03-pin-alerts.
+- **Checks:** tools/check.py all pages at 1440/390: ALL CHECKS PASSED. Playwright on `#lab-8k` at 1440 light / 390 dark: pin by Enter keeps focus and pressed state, order and cap correct across ticks, unpin returns the row below the pins, status text as above, no console errors; screenshots reviewed in both themes. Colours are existing tokens (`--faint`, `--accent`, `--accent-wash`, `--ink`). Lighthouse (mobile, home): 96/100/100/100.
+- **Preview:** not republished (optional).
+- **Suggested next:** SEO/social (backlog #3, per-item share images) or design/motion; content #1 and showcases #2 still need repo access beyond this site's repo.
+
 ## 2026-12-02 — Shared project and study links show their own preview
 - **Category:** SEO/meta/social (backlog #3)
 - **Problem:** project and article pages set their title, description and og:* tags with JavaScript. LinkedIn, Slack, iMessage and X don't run JS, so a shared `project.html?id=…` or `research.html?id=…` link always showed the generic home card.

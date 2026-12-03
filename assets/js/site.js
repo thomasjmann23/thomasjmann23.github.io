@@ -747,19 +747,61 @@
       { code: '8.01', p: 'info', hd: 'Board declares regular quarterly dividend', why: 'Routine: no change in credit picture.' }
     ];
     let filter = 'all', clock = 9 * 60 + 2, last = -1, lastCo = -1;
+    const status = $('.filter-status'), MAXPIN = 2; // two pins still leave the live stream in view on a phone
+    const pinned = () => $$('.alert.pinned', feed);
+    const firstLoose = () => $('.alert:not(.pinned)', feed);
+    const has = x => x.contains(document.activeElement);
+    // Move a row to a new place in the list. Moving a node drops focus, so put it
+    // back, and glide the row from where it was (FLIP) so the reader can follow it.
+    const move = (li, before) => {
+      const from = li.getBoundingClientRect(), focus = has(li) ? document.activeElement : null;
+      li.style.animation = 'none'; // don't replay the arrival fade on a row that's only moving
+      feed.insertBefore(li, before);
+      if (focus) focus.focus({ preventScroll: true });
+      feed.scrollTop = 0; // focusing a lower row can scroll the clipped feed; the pins live at the top
+      if (!reduceMotion && li.animate && !li.hidden) {
+        const to = li.getBoundingClientRect();
+        li.animate([{ transform: `translateY(${from.top - to.top}px)` }, { transform: 'none' }], { duration: 420, easing: 'cubic-bezier(.16, 1, .3, 1)' });
+      }
+    };
+    const setPin = (li, on) => {
+      // Pinned rows sit above the rule in the order they were pinned; an unpinned
+      // row goes back to the top of the live stream. Either way: just before the
+      // first unpinned row, found before this row changes state.
+      const before = firstLoose();
+      li.classList.toggle('pinned', on);
+      $('.pin', li).setAttribute('aria-pressed', String(on));
+      move(li, before);
+    };
     const make = () => {
       const it = ITEMS[last = pickNot(ITEMS.length, last)];
       const co = COS[lastCo = pickNot(COS.length, lastCo)];
       clock += 1 + Math.floor(Math.random() * 6);
-      const btn = h('button', { type: 'button', 'aria-expanded': 'false' },
+      const btn = h('button', { type: 'button', class: 'open-why', 'aria-expanded': 'false' },
         h('span', { class: 'tk', text: co[0] }), h('span', { class: 'hd', text: it.hd }), h('span', { class: 'pri ' + it.p, text: it.p }),
         h('span', { class: 'meta', text: `${clockText(clock)} ET · Item ${it.code} · ${co[1]}` }), h('span', { class: 'why', text: 'Why: ' + it.why }));
-      const li = h('li', { class: 'alert' }, btn);
+      const pin = h('button', { type: 'button', class: 'pin', 'aria-pressed': 'false', 'aria-label': `Pin ${co[0]} alert, Item ${it.code}` },
+        h('span', { class: 'ic', 'aria-hidden': 'true' }), h('span', { text: 'Pin' }));
+      $('.ic', pin).innerHTML = '<svg viewBox="0 0 16 16" focusable="false"><path d="M5.5 2h5M7 2v4L4.5 9h7L9 6V2M8 9v5"/></svg>';
+      const li = h('li', { class: 'alert' }, btn, pin);
       li.dataset.p = it.p; li.hidden = filter !== 'all' && filter !== it.p;
       btn.addEventListener('click', () => btn.setAttribute('aria-expanded', String(li.classList.toggle('open'))));
+      pin.addEventListener('click', () => {
+        const on = !li.classList.contains('pinned'), was = pinned();
+        let msg = `${co[0]} ${on ? 'pinned' : 'unpinned'}.`;
+        if (on && was.length >= MAXPIN) { setPin(was[0], false); msg += ` ${$('.tk', was[0]).textContent} unpinned to make room.`; }
+        setPin(li, on);
+        const n = pinned().length;
+        status.textContent = `${msg} ${n ? n + ' pinned above the feed.' : 'Nothing pinned.'}`;
+      });
       return li;
     };
-    const push = () => { feed.prepend(make()); while (feed.children.length > 14) feed.lastElementChild.remove(); };
+    // New alerts arrive below anything pinned; the oldest unpinned row the reader
+    // isn't on drops off the end.
+    const push = () => {
+      feed.insertBefore(make(), firstLoose());
+      while (feed.children.length > 14) { const x = [...feed.children].reverse().find(r => !r.classList.contains('pinned') && !has(r)); if (!x) break; x.remove(); }
+    };
     for (let k = 0; k < 6; k++) push();
     $('.demo-filters').addEventListener('click', e => {
       const b = e.target.closest('button'); if (!b) return;
@@ -767,7 +809,7 @@
       $$('.demo-filters button').forEach(x => x.setAttribute('aria-pressed', String(x === b)));
       $$('.alert', feed).forEach(li => { li.hidden = filter !== 'all' && li.dataset.p !== filter; });
       const shown = $$('.alert', feed).filter(li => !li.hidden).length;
-      $('.filter-status').textContent = filter === 'all' ? `Showing all ${shown} alerts` : `${shown} ${filter} alert${shown === 1 ? '' : 's'} shown`;
+      status.textContent = filter === 'all' ? `Showing all ${shown} alerts` : `${shown} ${filter} alert${shown === 1 ? '' : 's'} shown`;
     });
     return ticker(feed, push, 2600);
   }
