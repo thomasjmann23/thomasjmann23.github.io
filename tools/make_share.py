@@ -9,7 +9,8 @@ shared project or article link showed the site's generic card. These stubs carry
 tags in plain HTML and send people straight on to the real page; the real page stays canonical,
 so search engines index it, not the stub. The "Copy link" button on detail pages copies the stub URL.
 
-Re-run whenever a project or research study is added, removed or retitled (check.py fails if stale).
+Each stub's og:image is the item's own card, assets/og/<p|r>-<id>.png, drawn by tools/make_og.py.
+Re-run both whenever a project or research study is added, removed or retitled (check.py fails if stale).
 """
 import html
 import json
@@ -22,12 +23,12 @@ SITE = "https://thomasjmann23.github.io/"
 DIRS = {"p": "project.html", "r": "research.html"}
 
 
-def page(kind, item_id, title, description, og_type):
+def page(kind, item_id, title, description, og_type, card_alt):
     e = lambda s: html.escape(s, quote=True)
     target = f"{DIRS[kind]}?id={quote(item_id)}"
     share = f"{SITE}{kind}/{quote(item_id)}.html"
     full = f"{title} · Thomas Mann"
-    alt = "Thomas Mann: I build AI systems for credit and lending. AVP, Credit Data Scientist, Greenville, SC."
+    image = f"{SITE}assets/og/{kind}-{quote(item_id)}.png"  # tools/make_og.py draws one card per item
     return f"""<!doctype html>
 <html lang="en">
 <head>
@@ -42,10 +43,10 @@ def page(kind, item_id, title, description, og_type):
   <meta property="og:description" content="{e(description)}">
   <meta property="og:site_name" content="Thomas Mann">
   <meta property="og:url" content="{e(share)}">
-  <meta property="og:image" content="{SITE}assets/og.png">
+  <meta property="og:image" content="{e(image)}">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
-  <meta property="og:image:alt" content="{e(alt)}">
+  <meta property="og:image:alt" content="{e(card_alt)}">
   <meta name="twitter:card" content="summary_large_image">
   <link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
   <script>location.replace('../{target}' + location.hash);</script>
@@ -65,9 +66,11 @@ def build():
     studies = json.loads((ROOT / "research/index.json").read_text()).get("items", [])
     out = {}
     for p in data["projects"]:
-        out[f"p/{p['id']}.html"] = page("p", p["id"], p["name"], f"{p['tagline']}. {p['description']}", "website")
+        out[f"p/{p['id']}.html"] = page("p", p["id"], p["name"], f"{p['tagline']}. {p['description']}", "website",
+                                      f"{p['name']}: {p['tagline']}. A project by Thomas Mann.")
     for s in studies:
-        out[f"r/{s['id']}.html"] = page("r", s["id"], s["title"], s.get("summary", ""), "article")
+        out[f"r/{s['id']}.html"] = page("r", s["id"], s["title"], s.get("summary", ""), "article",
+                                      f"{s['title']}. Research by Thomas Mann.")
     return out
 
 

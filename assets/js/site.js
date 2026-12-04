@@ -421,7 +421,7 @@
     const p = list[i], prev = list[(i - 1 + list.length) % list.length], next = list[(i + 1) % list.length];
     const path = `project.html?id=${encodeURIComponent(p.id)}`;
     setMeta({ title: `${p.name} · Thomas Mann`, description: `${p.tagline}. ${p.description}`, path });
-    addLd({ '@type': 'CreativeWork', name: p.name, description: p.description, url: SITE + path, keywords: p.skills.join(', '), creator: author(d) });
+    addLd({ '@type': 'CreativeWork', name: p.name, description: p.description, url: SITE + path, keywords: p.skills.join(', '), creator: author(d), image: `${SITE}assets/og/p-${encodeURIComponent(p.id)}.png` });
     host.replaceChildren(
       h('header', { class: 'detail-hero' },
         heroTop(h('a', { class: 'back enter', href: 'projects.html' }, arrow('←'), 'All projects'), shareLink('p', p.id)),
@@ -570,7 +570,7 @@
     const path = `research.html?id=${encodeURIComponent(item.id)}`;
     setMeta({ title: `${item.title} · Thomas Mann`, description: item.summary, path, type: 'article' });
     addLd({ '@type': 'Article', headline: item.title, description: item.summary, url: SITE + path, mainEntityOfPage: SITE + path,
-      datePublished: item.date, keywords: (item.tags || []).join(', '), author: author(d), image: SITE + 'assets/og.png' });
+      datePublished: item.date, keywords: (item.tags || []).join(', '), author: author(d), image: `${SITE}assets/og/r-${encodeURIComponent(item.id)}.png` });
     host.replaceChildren(h('article', { class: 'wrap' },
       h('header', { class: 'detail-hero' },
         heroTop(h('a', { class: 'back enter', href: 'research.html' }, arrow('←'), 'All research'), shareLink('r', item.id)),
