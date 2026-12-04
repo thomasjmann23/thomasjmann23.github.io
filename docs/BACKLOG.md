@@ -7,7 +7,6 @@ Pick from the top unless yesterday's log suggests something better. Rotate categ
 2. **Project showcases:** a similar replay for another project (e.g. the SBA FOIA analyzer), only if its repo supports the steps shown.
 3. **Motion/design:** research figures could draw in (bars grow, lines stroke) as they scroll into view; would need inline SVG instead of <img>, so weigh against keeping the research agent's files untouched.
 4. **Interactivity:** the inbox demo could let a reader drag (or pick with the keyboard) a message into a different lane and see the reason it was given, as a "disagree with the model" moment.
-
 5. **SEO/social:** when the next study lands, check its auto-drawn card (`assets/og/r-<id>.png`) still reads well; if a title is very long, consider a shorter `shortTitle` field for the card.
 
 ## Questions for Thomas
