@@ -2,6 +2,15 @@
 
 Newest first. One entry per run.
 
+## 2026-12-04 — Each shared project and study gets its own preview card
+- **Category:** SEO/meta/social (backlog #3)
+- **Problem:** since 12-02 a shared `p/<id>.html` or `r/<id>.html` link showed the item's own title and summary, but every one used the same generic `og.png` image, so in a LinkedIn or Slack feed every project and study looked identical.
+- **What:** `tools/make_og.py` now draws 17 cards in one browser session: the site card (`assets/og.png`, same design) plus one per project (`assets/og/p-<id>.png`) and per study (`assets/og/r-<id>.png`). Same paper, ledger rules, cobalt rule and fonts as the site card. Project cards: name, tagline, and the project's pipeline steps in mono ("Fetch → Chunk → Embed → Retrieve & answer"). Study cards: "Research No. 09", date and status, title, first three tags. The title is fitted on Archivo's width axis: short names stay wide and heavy, long study titles condense (down to 75%) before they shrink, never breaking a word or pushing the footer off the card. Cards are quantised to 256 colours: 438 KB for all 17 (the old single og.png was 68 KB, now 21 KB). The share stubs point og:image (and a per-item og:image:alt) at their card; project and article JSON-LD `image` does too. `tools/og.stamp` hashes every card's input; `check.py` fails if a card is missing, orphaned or stale, and checks each detail page's share stub serves its own card. RESEARCH_CONTRACT.md and DAILY_INSTRUCTIONS.md tell both agents to run `make_og.py` with `make_share.py`.
+- **PR:** see the PR for daily/2026-12-04-share-cards.
+- **Checks:** tools/check.py all pages at 1440/390: ALL CHECKS PASSED (incl. the new card checks); `make_og.py --check` verified to fail on a missing card and on a stale stamp. All 17 cards reviewed in a contact sheet. Page screenshots unchanged (no visible page change). Lighthouse not re-run (no page markup or loading change; last run 12-03).
+- **Preview:** not republished (optional).
+- **Suggested next:** design polish or motion (backlog #3, research figures drawing in); content #1 and showcases #2 still need repo access beyond this site's repo.
+
 ## 2026-12-03 — Pin an 8-K alert above the live feed
 - **Category:** interactivity (backlog #3)
 - **Problem:** the 8-K demo kept pushing new alerts in at the top, so an alert you wanted to keep an eye on slid down and dropped off the end of the feed after a few ticks.

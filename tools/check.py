@@ -7,7 +7,7 @@ console errors, layout shift, horizontal overflow, alt text, named controls, lab
 one h1, no skipped heading levels, rendered content (incl. the newest research article), page weight. Also: light + reduced-motion pass,
 command menu opens with Ctrl+K and navigates, theme toggle works,
 résumé PDF is current (tools/resume_pdf.stamp) and its download link works,
-sitemap.xml, research/figures.json and the share pages p/ r/ are current (tools/make_sitemap.py, make_figures.py, make_share.py),
+sitemap.xml, research/figures.json and the share pages p/ r/ and social cards assets/og/ are current (tools/make_sitemap.py, make_figures.py, make_share.py, make_og.py),
 detail pages set their own meta + JSON-LD and their Copy link points at a share page that carries the item's og:title and forwards back.
 Screenshots go to tools/shots/. Exits 1 if anything fails.
 Needs `pip install playwright`; set PLAYWRIGHT_BROWSERS_PATH=/opt/pw-browsers if Chromium lives there.
@@ -198,8 +198,12 @@ def main():
             stub = share.replace("https://thomasjmann23.github.io/", base, 1)
             r = pg.request.get(stub) if share else None
             og = re.search(r'property="og:title" content="([^"]*)"', r.text()) if r and r.status == 200 else None
+            img = re.search(r'property="og:image" content="([^"]*)"', r.text()) if og else None
+            ri = pg.request.get(img.group(1).replace("https://thomasjmann23.github.io/", base, 1)) if img else None
             if not og or html.unescape(og.group(1)) != title:
                 problems.append(f"{name}: share page missing or without the item's og:title ({share})")
+            elif not ri or ri.status != 200 or not ri.body().startswith(b"\x89PNG") or "/assets/og/" not in img.group(1):
+                problems.append(f"{name}: share page's og:image is not the item's own card ({img and img.group(1)})")
             else:
                 pg.goto(stub, wait_until="networkidle")
                 if pg.url != here:
@@ -230,6 +234,10 @@ def main():
     import make_share
     if not make_share.is_current():
         problems.append("share pages (p/, r/) are stale: run python3 tools/make_share.py")
+    import make_og
+    bad = make_og.problems()
+    if bad:
+        problems.append("social cards are missing or stale (" + ", ".join(bad) + "): run python3 tools/make_og.py")
     print("\n".join(problems) if problems else "ALL CHECKS PASSED")
     sys.exit(1 if problems else 0)
 
