@@ -2,6 +2,15 @@
 
 Newest first. One entry per run.
 
+## 2026-12-05 — Studies get a contents rail
+- **Category:** interactivity (new idea; design/motion backlog #3 weighed and deferred: inlining the research agent's SVGs risks style and id clashes)
+- **Problem:** studies run to 7,000+ words and 8–11 sections, with no way to see the structure, jump to a section, or tell where you are.
+- **What:** After an article renders, `articleToc()` in `site.js` gives each section heading (h2) an id (slug, de-duplicated; ids already in the markdown are kept) and builds a "Contents" nav: numbered entries in mono ("01 Executive summary"), like a credit file index. At ≥1100px it is a sticky rail in the right column beside the 70ch text, with the same ink rule on top as the prose; a single cobalt marker slides along the rail's hairline to the section being read (heading past a third of the screen), and that link gets `aria-current="location"`, ink colour and a cobalt number. Below 1100px it is a plain list above the text (no marker). Links are ordinary `#id` anchors: keyboard and screen readers work as normal; scroll is smooth only without reduced motion, and the existing `scroll-padding-top` keeps headings clear of the sticky nav. Deep links (`research.html?id=…#section`, also via the `r/<id>.html#section` share stubs) now land on the section once the article has loaded. The contents and the prose are inserted in the same task into a busy container (`.article-body`, which took over the `aria-busy` min-height), so nothing shifts. Studies with fewer than three sections get no contents.
+- **PR:** https://github.com/thomasjmann23/thomasjmann23.github.io/pull/41.
+- **Checks:** tools/check.py all pages at 1440/390: ALL CHECKS PASSED. Playwright on the newest study at 1440 and 390, light and dark: Enter on a contents link lands the heading at 80px under the nav and marks it current; deep link lands and marks; reduced motion gives `scroll-behavior: auto`; no console errors. Screenshots reviewed (rail, marker, focus ring, phone list). Colours are existing tokens (`--muted`, `--faint`, `--ink`, `--accent`). Lighthouse (mobile, article): 92/100/100/100.
+- **Preview:** not republished (optional).
+- **Suggested next:** design polish or motion (backlog #3 if done without touching the research files, e.g. fetching the SVG and drawing it in a shadow root); content #1 and showcases #2 still need repo access beyond this site's repo.
+
 ## 2026-12-04 — Each shared project and study gets its own preview card
 - **Category:** SEO/meta/social (backlog #3)
 - **Problem:** since 12-02 a shared `p/<id>.html` or `r/<id>.html` link showed the item's own title and summary, but every one used the same generic `og.png` image, so in a LinkedIn or Slack feed every project and study looked identical.

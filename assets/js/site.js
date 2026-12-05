@@ -577,9 +577,11 @@
         h('p', { class: 'note enter', text: [item.date, item.status].filter(Boolean).join(' · ') }),
         h('h1', { class: 'page-title', 'data-morph': 'r', text: item.title, style: `view-transition-name: r-${item.id}` }),
         item.summary ? h('p', { class: 'tag alt enter', style: '--d:1', text: item.summary }) : null),
-      // aria-busy reserves a screen of height (CSS) so the footer stays below the fold until the body lands
-      h('div', { class: 'prose enter', style: '--d:2', 'aria-busy': 'true' }, h('p', { class: 'prose-wait', text: 'Loading…' }))));
-    const prose = $('.prose', host);
+      // aria-busy reserves a screen of height (CSS) so the footer stays below the fold until the body lands.
+      // The contents and the prose are created together when it does, so neither moves the other.
+      h('div', { class: 'article-body enter', style: '--d:2', 'aria-busy': 'true' }, h('p', { class: 'prose-wait', text: 'Loading…' }))));
+    const body = $('.article-body', host);
+    const prose = h('div', { class: 'prose' });
     try {
       const [md, , dims] = await Promise.all([fetch(item.file).then(r => { if (!r.ok) throw new Error(item.file + ' ' + r.status); return r.text(); }), loadMdLibs(), loadFigDims()]);
       prose.innerHTML = window.DOMPurify.sanitize(window.marked.parse(md));
@@ -591,8 +593,60 @@
         img.width = wh[0]; img.height = wh[1];
         img.loading = 'lazy'; img.decoding = 'async';
       }
-    } catch (e) { prose.textContent = 'Could not load this article.'; console.warn(e); }
-    prose.removeAttribute('aria-busy');
+      const toc = articleToc(prose);
+      body.replaceChildren(...(toc ? [toc.nav, prose] : [prose]));
+      if (toc) toc.start();
+      // the browser looked for #section before the article existed: go there now
+      const target = location.hash.length > 1 && document.getElementById(decodeURIComponent(location.hash.slice(1)));
+      if (target && prose.contains(target)) target.scrollIntoView({ behavior: 'instant' });
+    } catch (e) { prose.textContent = 'Could not load this article.'; body.replaceChildren(prose); console.warn(e); }
+    body.removeAttribute('aria-busy');
+  }
+
+  /* Contents for a long study: one numbered entry per section (h2), like the index of a credit file.
+     On wide screens it is a sticky rail beside the text and a cobalt marker slides to the section being read
+     (aria-current="location"); on narrow screens it is a plain list above the text. */
+  function articleToc(prose) {
+    const hs = $$('h2', prose);
+    if (hs.length < 3) return null;
+    const slug = t => t.toLowerCase().normalize('NFKD').replace(/[^\w\s-]/g, '').trim().replace(/[\s_]+/g, '-').replace(/-+/g, '-');
+    const used = new Set();
+    const items = hs.map((hd, i) => {
+      if (!hd.id) {
+        const base = slug(hd.textContent) || 'section';
+        let id = base, n = 2;
+        while (used.has(id) || document.getElementById(id)) id = `${base}-${n++}`;
+        hd.id = id;
+      }
+      used.add(hd.id);
+      return h('li', {}, h('a', { href: '#' + hd.id },
+        h('span', { class: 'n', 'aria-hidden': 'true', text: String(i + 1).padStart(2, '0') }), h('span', { text: hd.textContent })));
+    });
+    const mark = h('li', { class: 'toc-mark', 'aria-hidden': 'true' });
+    const list = h('ol', {}, items, mark);
+    const nav = h('nav', { class: 'toc', 'aria-labelledby': 'toc-h' }, h('h2', { id: 'toc-h', class: 'label', text: 'Contents' }), list);
+    let cur = -2, raf = 0;
+    const update = () => {
+      raf = 0;
+      // a section is current once its heading passes a third of the way up the screen
+      const line = innerHeight / 3;
+      let i = -1;
+      for (let k = 0; k < hs.length && hs[k].getBoundingClientRect().top <= line; k++) i = k;
+      if (i === cur) return;
+      cur = i;
+      items.forEach((li, k) => { const a = li.firstChild; if (k === i) a.setAttribute('aria-current', 'location'); else a.removeAttribute('aria-current'); });
+      if (i < 0) { mark.classList.remove('on'); return; }
+      mark.style.transform = `translateY(${items[i].offsetTop}px)`;
+      mark.style.height = items[i].offsetHeight + 'px';
+      mark.classList.add('on');
+    };
+    const queue = () => { raf ||= requestAnimationFrame(update); };
+    const start = () => {
+      update();
+      addEventListener('scroll', queue, { passive: true });
+      addEventListener('resize', () => { cur = -2; queue(); }, { passive: true });
+    };
+    return { nav, start };
   }
 
   /* ---------------- Command palette (⌘K) ---------------- */
