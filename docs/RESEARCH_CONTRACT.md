@@ -33,7 +33,7 @@ research/
 ## Article Markdown
 - Standard Markdown (rendered with `marked`, sanitised with DOMPurify, so no scripts or iframes).
 - Start with the body; the page already shows title, date and summary. Use `##` and `###` for sections.
-- Tables, code blocks, blockquotes and images work. Image paths are relative to the site root (e.g. `research/<id>/chart.svg`). Prefer SVG or compressed PNG/WebP; keep each study's assets under ~500 KB.
+- Tables, code blocks, blockquotes and images work. Image paths are relative to the site root (e.g. `research/<id>/chart.svg`). Prefer SVG or compressed PNG/WebP; keep each study's assets under ~500 KB. SVG figures under `research/` are drawn into the page (in a shadow root, so their own `<style>` and ids stay private): their `@media (prefers-color-scheme:dark)` block is re-keyed to the site's theme toggle, and the first time one scrolls into view its data marks draw in. Marks are found by the existing house classes: filled `rect`s with `acc`/`acc2`/`watch`/`high`/`ink`/`mut`/`ocr` grow from their baseline, small `circle`s and small filled `path`s pop in, and `line`/`path`s with `accs`/`watchs`/`highs`/`inks`/`muts` (no dash pattern) are stroked; `bg`, `box*` and `rule*` never move, and text never moves. No `<script>`, links or `foreignObject` (they're stripped).
 
 ## Rules
 - Same content rules as the rest of the site (`docs/DAILY_INSTRUCTIONS.md`): true, no confidential employer or client data, no personal info beyond what's allowed.

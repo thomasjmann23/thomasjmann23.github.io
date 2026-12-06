@@ -68,6 +68,8 @@
     root.dataset.mode = mode();
     const btn = $('.theme-toggle');
     if (btn) btn.setAttribute('aria-label', mode() === 'dark' ? 'Switch to light theme' : 'Switch to dark theme');
+    // research figures drawn into the page follow the site's theme, not just the system's
+    for (const f of $$('.fig')) f.classList.toggle('dark', mode() === 'dark');
   }
   function toggleTheme() {
     const next = mode() === 'dark' ? 'light' : 'dark';
@@ -596,11 +598,108 @@
       const toc = articleToc(prose);
       body.replaceChildren(...(toc ? [toc.nav, prose] : [prose]));
       if (toc) toc.start();
+      liveFigures(prose);
       // the browser looked for #section before the article existed: go there now
       const target = location.hash.length > 1 && document.getElementById(decodeURIComponent(location.hash.slice(1)));
       if (target && prose.contains(target)) target.scrollIntoView({ behavior: 'instant' });
     } catch (e) { prose.textContent = 'Could not load this article.'; body.replaceChildren(prose); console.warn(e); }
     body.removeAttribute('aria-busy');
+  }
+
+  /* Research figures are drawn into the page rather than shown as <img>: they follow the theme toggle (an <img> SVG
+     only sees the system theme), and the first time one scrolls into view its marks are drawn, left to right like
+     a ledger being posted: bars grow from their baseline, lines are stroked, points set. Labels and figures in
+     text never move, so every value is readable throughout. Each SVG lives in a shadow root so its own <style>
+     and generic ids ("t", "d") can't touch the page or each other. Fetched only when near the viewport; if
+     anything fails the <img> stays. Reduced motion: drawn complete, no animation. */
+  const FIG_CSS = `:host{display:inline-block;vertical-align:baseline;max-width:100%}svg{display:block;width:100%;height:100%}
+  .m{transform-box:fill-box}.bar-v{transform-origin:50% 100%}.bar-h{transform-origin:0 50%}.dot{transform-origin:50% 50%}
+  :host(.wait) .bar-v{transform:scaleY(0)}:host(.wait) .bar-h{transform:scaleX(0)}:host(.wait) .dot{transform:scale(0)}
+  :host(.wait) .ln,:host(.go) .ln{stroke-dasharray:1 1}:host(.wait) .ln{stroke-dashoffset:1}
+  :host(.go) .m{transition:transform .75s cubic-bezier(.2,.75,.2,1) var(--t),stroke-dashoffset .9s cubic-bezier(.4,0,.2,1) var(--t)}
+  :host(.go) .dot{transition-duration:.4s}@media print{:host(.wait) .m{transform:none;stroke-dashoffset:0}}`;
+  const FILL = /\b(acc2?|watch|high|ink|mut|ocr2?)\b/, STROKE = /\b(accs|watchs|highs|inks|muts)\b/;
+  function figCss(css) {
+    // the figure's dark palette is keyed to the system; key it to the host's .dark class instead
+    const at = css.search(/@media\s*\(\s*prefers-color-scheme\s*:\s*dark\s*\)\s*\{/);
+    if (at < 0) return css;
+    const open = css.indexOf('{', at) + 1;
+    let depth = 1, i = open;
+    for (; i < css.length && depth; i++) depth += css[i] === '{' ? 1 : css[i] === '}' ? -1 : 0;
+    const inner = css.slice(open, i - 1).replace(/([^{}]+)\{/g, (m, sel) => sel.split(',').map(x => ':host(.dark) ' + x.trim()).join(',') + '{');
+    return css.slice(0, at) + inner + css.slice(i);
+  }
+  function figMarks(svg) {
+    const vb = svg.viewBox.baseVal, W = (vb && vb.width) || 1, H = (vb && vb.height) || 1;
+    const marks = [];
+    for (const el of svg.querySelectorAll('rect,circle,line,path,polyline')) {
+      const c = el.getAttribute('class') || '';
+      if (/\b(bg|box\w*|rule2?)\b/.test(c) && !(el.tagName === 'circle')) continue;
+      if (el.closest('defs,marker,clipPath,mask,pattern')) continue;
+      let b; try { b = el.getBBox(); } catch (e) { continue; }
+      if (el.tagName === 'rect') {
+        if (!FILL.test(c) || (b.width > W * .9 && b.height > H * .5)) continue;
+        el.classList.add('m', b.height > b.width ? 'bar-v' : 'bar-h');
+      } else if (el.tagName === 'circle') {
+        if (b.width > W * .2) continue;
+        el.classList.add('m', 'dot');
+      } else if (el.tagName === 'path' && FILL.test(c) && b.width < W * .05 && b.height < H * .1) {
+        el.classList.add('m', 'dot'); // half-filled markers, arrowheads: set like points
+      } else {
+        if (!STROKE.test(c) || el.hasAttribute('stroke-dasharray') || getComputedStyle(el).strokeDasharray !== 'none') continue;
+        el.setAttribute('pathLength', '1');
+        el.classList.add('m', 'ln');
+      }
+      marks.push([el, b.x / W]);
+    }
+    for (const [el, x] of marks) el.style.setProperty('--t', (Math.max(0, Math.min(1, x)) * .55).toFixed(3) + 's');
+    return marks.length;
+  }
+  async function liveFigure(img, drawIo) {
+    const src = img.getAttribute('src');
+    const txt = await fetch(src).then(r => { if (!r.ok) throw new Error(src + ' ' + r.status); return r.text(); });
+    const doc = new DOMParser().parseFromString(txt, 'image/svg+xml');
+    const svg = doc.documentElement;
+    if (svg.localName !== 'svg' || doc.querySelector('parsererror')) throw new Error(src + ': not an SVG');
+    // same-origin files from the research agent, but treat them as images: nothing that could run
+    for (const el of svg.querySelectorAll('script,foreignObject,iframe,a')) el.remove();
+    for (const el of [svg, ...svg.querySelectorAll('*')])
+      for (const a of [...el.attributes]) if (/^on/i.test(a.name) || /^\s*javascript:/i.test(a.value)) el.removeAttribute(a.name);
+    for (const st of svg.querySelectorAll('style')) st.textContent = figCss(st.textContent);
+    svg.removeAttribute('width'); svg.removeAttribute('height');
+    // the host carries the name (the article's alt text); the SVG's own title/desc stay inside, hidden
+    svg.setAttribute('aria-hidden', 'true'); svg.removeAttribute('role'); svg.removeAttribute('aria-labelledby');
+    const host = h('span', { class: 'fig', role: 'img', 'aria-label': img.alt,
+      style: `width:${img.getAttribute('width')}px;aspect-ratio:${img.getAttribute('width')}/${img.getAttribute('height')}` });
+    host.classList.toggle('dark', mode() === 'dark');
+    const shadow = host.attachShadow({ mode: 'open' });
+    shadow.append(h('style', { text: FIG_CSS }), document.importNode(svg, true));
+    // swap only if the box is identical, so nothing on the page moves
+    const before = img.getBoundingClientRect();
+    img.replaceWith(host);
+    const after = host.getBoundingClientRect();
+    if (Math.abs(after.height - before.height) > .5 || Math.abs(after.width - before.width) > .5) { host.replaceWith(img); return; }
+    // draw it in only if the reader can't see it yet
+    if (!reduceMotion && drawIo && after.top > innerHeight && figMarks(shadow.querySelector('svg'))) {
+      host.classList.add('wait');
+      drawIo.observe(host);
+    }
+  }
+  function liveFigures(prose) {
+    const imgs = $$('img', prose).filter(i => /^research\/[^?#]+\.svg$/.test(i.getAttribute('src') || '') && i.getAttribute('width') && i.getAttribute('height'));
+    if (!imgs.length || !('attachShadow' in Element.prototype) || !('IntersectionObserver' in window)) return;
+    const drawIo = new IntersectionObserver(es => {
+      for (const e of es) if (e.isIntersecting) {
+        drawIo.unobserve(e.target);
+        e.target.classList.add('go');
+        requestAnimationFrame(() => requestAnimationFrame(() => e.target.classList.remove('wait')));
+        setTimeout(() => e.target.classList.remove('go'), 1800);
+      }
+    }, { threshold: .4 });
+    const near = new IntersectionObserver(es => {
+      for (const e of es) if (e.isIntersecting) { near.unobserve(e.target); liveFigure(e.target, drawIo).catch(err => console.warn(err)); }
+    }, { rootMargin: '800px 0px' });
+    imgs.forEach(i => near.observe(i));
   }
 
   /* Contents for a long study: one numbered entry per section (h2), like the index of a credit file.

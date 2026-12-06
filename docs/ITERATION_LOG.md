@@ -2,6 +2,15 @@
 
 Newest first. One entry per run.
 
+## 2026-12-06 — Research figures draw in and follow the theme
+- **Category:** motion & transitions (backlog #3)
+- **Problem:** the 37 study figures were static `<img>` SVGs. An `<img>` SVG only sees the system theme, so with the site's toggle set against the system (e.g. dark site, light OS) every chart stayed in the other palette; and the charts, the one place the studies have data, had no motion at all.
+- **What:** `liveFigures()` in `site.js` fetches each `research/…svg` once it is within 800px of the viewport and puts it in a shadow root inside a `role="img"` span named by the article's alt text (the SVG itself is `aria-hidden`), so its own `<style>` and generic ids ("t", "d") can't touch the page or each other. Its dark-palette media query is re-keyed to a `.dark` class that `applyTheme()` sets, so charts switch with the toggle (and inside its circular wipe). Scripts, links, `foreignObject` and `on*` attributes are stripped. The swap only happens if the new box matches the old one to the half pixel; otherwise, or if anything fails, the `<img>` stays. If the figure is still below the screen, its data marks are drawn the first time 40% of it is in view, left to right like a ledger being posted: bars grow from their baseline, lines and series are stroked, points and markers set (≤0.55s stagger by x, ~1.3s total). Axes, rules, boxes and all text never move, so every value is readable throughout. Reduced motion, or a figure already on screen (deep link): drawn complete, no animation. Print shows it complete. RESEARCH_CONTRACT.md lists which house classes move.
+- **PR:** see the PR for daily/2026-12-06-figures-draw-in.
+- **Checks:** tools/check.py all pages at 1440/390: ALL CHECKS PASSED. Playwright over all 9 studies at 1440 (motion and reduced motion) and 390: every figure inlined (37/37), no console errors, no layout shift from the swap (the two ~0.02 phone shifts on lumos/td are identical on main; logged in backlog). Frame captures reviewed (SBA bar chart light, claims matrix dark), phone dark screenshot, theme toggle switches chart palette. Lighthouse (mobile, article): 95/100/100/100.
+- **Preview:** not republished (optional).
+- **Suggested next:** the theme-toggle scroll jump on long studies (backlog #6, design/a11y) or interactivity #3/#4; content #1 and showcases #2 still need repo access beyond this site's repo.
+
 ## 2026-12-05 — Studies get a contents rail
 - **Category:** interactivity (new idea; design/motion backlog #3 weighed and deferred: inlining the research agent's SVGs risks style and id clashes)
 - **Problem:** studies run to 7,000+ words and 8–11 sections, with no way to see the structure, jump to a section, or tell where you are.
