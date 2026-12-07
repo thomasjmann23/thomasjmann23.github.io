@@ -174,6 +174,25 @@ def main():
         if pg.evaluate("document.documentElement.dataset.mode") == before:
             problems.append("theme toggle did not switch")
         pg.screenshot(path=str(outdir / "project-after-theme.png"))
+        # Using the sticky nav (toggle, links) must keep the reader's place on a long page
+        if "article" in pages():
+            for width, height in WIDTHS.values():
+                pg.set_viewport_size({"width": width, "height": height})
+                pg.goto(base + pages()["article"][0], wait_until="networkidle")
+                pg.wait_for_timeout(600)
+                for how in ("click toggle", "focus nav link"):
+                    pg.evaluate("window.scrollTo({ top: document.documentElement.scrollHeight / 2, behavior: 'instant' })")
+                    pg.wait_for_timeout(300)
+                    y0 = pg.evaluate("scrollY")
+                    if how == "click toggle":
+                        pg.click(".theme-toggle")
+                    else:
+                        pg.focus(".site-nav a")
+                    pg.wait_for_timeout(900)
+                    y1 = pg.evaluate("scrollY")
+                    if abs(y1 - y0) > 2:
+                        problems.append(f"article@{width}: {how} moved the page {y0} -> {y1}")
+            pg.set_viewport_size({"width": 1440, "height": 900})
         if errs:
             problems.append(f"interaction errors: {errs}")
 
