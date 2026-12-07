@@ -2,6 +2,15 @@
 
 Newest first. One entry per run.
 
+## 2026-12-07 — The nav no longer throws you back up the page
+- **Category:** accessibility / design polish (backlog #6)
+- **Problem:** backlog #6 said toggling the theme on a long study scrolled the page up a few hundred px. It was wider than that and not the view transition: it happened under reduced motion too, on every page, at both widths, whenever anything in the sticky nav got focus (a click on the theme toggle or command-menu button, Tab onto a nav link, focus returning to the menu button). Each time the page jumped back exactly 460px. Cause: `html { scroll-padding-top: 80px }` (which keeps anchors and focused content clear of the sticky nav) also applied to the nav's own controls, which sit inside that 80px band, so the browser "scrolled them into view".
+- **What:** one CSS rule, `.site-nav :is(a, button) { scroll-margin-top: -80px; }`, cancels the padding for the nav's controls only. Anchors and section links still land 80px under the nav (contents link measured at 79.7px). `check.py` gains a regression check: on a study at 1440 and 390, scroll halfway, click the theme toggle and focus a nav link; fail if the page moves more than 2px (it failed on main: 15341 → 14881 and 24147 → 23715).
+- **PR:** see the PR for daily/2026-12-07-theme-keeps-place.
+- **Checks:** tools/check.py all pages at 1440/390: ALL CHECKS PASSED (incl. the new check). Playwright over home, work, projects, research and a study at 1440/390: focusing the toggle or a nav link moved the page 0px (main: 194–460px); theme toggle with and without reduced motion keeps scrollY; Ctrl+K then Esc keeps scrollY. Screenshots unchanged. No new controls or colours. Lighthouse not re-run (one CSS declaration; last run 12-06).
+- **Preview:** not republished (optional).
+- **Suggested next:** interactivity (backlog #3 "disagree with the model" in the inbox demo, or #4 contents-rail progress) or performance #6 (the small phone layout shifts on two studies).
+
 ## 2026-12-06 — Research figures draw in and follow the theme
 - **Category:** motion & transitions (backlog #3)
 - **Problem:** the 37 study figures were static `<img>` SVGs. An `<img>` SVG only sees the system theme, so with the site's toggle set against the system (e.g. dark site, light OS) every chart stayed in the other palette; and the charts, the one place the studies have data, had no motion at all.
