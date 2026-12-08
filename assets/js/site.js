@@ -989,29 +989,67 @@
     const lane = k => $('.lane.' + k, panel);
     let last = -1, clock = 8 * 60 + 14, pending = 0;
     const counts = { act: 0, hand: 0, fyi: 0 };
-    const showWhy = (m, btn) => {
-      $$('.lane button', panel).forEach(b => b.setAttribute('aria-pressed', String(b === btn)));
-      why.replaceChildren(h('b', { text: LANES[m.l] + ': ' }), m.why);
+    const count = (k, d) => { $('.n', lane(k)).textContent = counts[k] += d; };
+    const has = x => x.contains(document.activeElement);
+    // "Disagree with the model": the selected message can be moved to another
+    // lane. The model's lane and reason stay on the row, so the override is visible.
+    const moveBox = h('div', { class: 'inbox-move', role: 'group', 'aria-label': 'Move this message', hidden: '' });
+    why.after(moveBox);
+    const showWhy = li => {
+      const m = li._m, k = li.dataset.l, was = li.dataset.was;
+      $$('.lane button', panel).forEach(b => b.setAttribute('aria-pressed', String(b === $('button', li))));
+      why.replaceChildren(...(was
+        ? [h('b', { text: `You: ${LANES[k]}. ` }), `The model said ${LANES[was]}: ${m.why}`]
+        : [h('b', { text: LANES[k] + ': ' }), m.why]));
+      moveBox.replaceChildren(h('span', { class: 'label', text: was ? 'Move to' : 'Disagree? Move to' }),
+        ...Object.keys(LANES).filter(x => x !== k).map(x => {
+          const b = h('button', { type: 'button', class: 'pill to-' + x, text: LANES[x] });
+          b.addEventListener('click', () => relane(li, x));
+          return b;
+        }));
+      moveBox.hidden = false;
+    };
+    // Glide a row from where it was (FLIP), so the reader can follow it.
+    const glide = (li, from) => {
+      if (!from || reduceMotion || !li.animate) return;
+      const to = li.getBoundingClientRect();
+      li.animate([{ transform: `translate(${from.left - to.left}px, ${from.top - to.top}px)`, opacity: .4 }, { transform: 'none', opacity: 1 }],
+        { duration: 520, easing: 'cubic-bezier(.16, 1, .3, 1)' });
+    };
+    // Each lane shows its newest four; never drop the row the reader is on.
+    const trim = ol => { while (ol.children.length > 4) { const x = [...ol.children].reverse().find(r => !has(r)); if (!x) break; x.remove(); } };
+    const relane = (li, k) => {
+      const from = li.getBoundingClientRect(), model = li.dataset.was || li.dataset.l, ol = $('ol', lane(k));
+      count(li.dataset.l, -1); count(k, 1);
+      li.dataset.l = k;
+      if (k === model) { delete li.dataset.was; li.classList.remove('mine'); }
+      else { li.dataset.was = model; li.classList.add('mine'); }
+      ol.prepend(li);
+      $('button', li).focus({ preventScroll: true });
+      trim(ol);
+      glide(li, from);
+      showWhy(li);
     };
     const file = (m, from) => {
       const btn = h('button', { type: 'button', 'aria-pressed': 'false' }, h('span', { class: 'f', text: m.from }), h('span', { class: 's', text: m.s }));
-      btn.addEventListener('click', () => showWhy(m, btn));
       const li = h('li', {}, btn), ol = $('ol', lane(m.l));
-      li.dataset.s = m.s;
-      // A message filed while someone is on its older copy (or on the row about to
-      // drop off the end) must not take their focus with it.
-      const has = x => x.contains(document.activeElement);
-      let refocus = false;
-      $$('li', ol).forEach(x => { if (x.dataset.s === m.s) { if (has(x)) { refocus = true; btn.setAttribute('aria-pressed', $('button', x).getAttribute('aria-pressed')); } x.remove(); } });
+      btn.addEventListener('click', () => showWhy(li));
+      li._m = m; li.dataset.s = m.s; li.dataset.l = m.l;
+      // A newer copy of a message replaces the older one in any lane. If someone
+      // is on that older copy, the new one takes over their focus and selection.
+      let refocus = false, sel = false;
+      $$('.lane li', panel).forEach(x => {
+        if (x.dataset.s !== m.s) return;
+        if (has(x)) refocus = true;
+        if ($('button', x).getAttribute('aria-pressed') === 'true') sel = true;
+        x.remove();
+      });
       ol.prepend(li);
-      while (ol.children.length > 4) [...ol.children].reverse().find(x => !has(x)).remove();
+      trim(ol);
       if (refocus) btn.focus({ preventScroll: true });
-      $('.n', lane(m.l)).textContent = ++counts[m.l];
-      if (from && !reduceMotion && li.animate) {
-        const to = li.getBoundingClientRect();
-        li.animate([{ transform: `translate(${from.left - to.left}px, ${from.top - to.top}px)`, opacity: .4 }, { transform: 'none', opacity: 1 }],
-          { duration: 520, easing: 'cubic-bezier(.16, 1, .3, 1)' });
-      }
+      if (sel) showWhy(li);
+      count(m.l, 1);
+      glide(li, from);
     };
     const next = () => {
       const m = MAIL[last = pickNot(MAIL.length, last)];

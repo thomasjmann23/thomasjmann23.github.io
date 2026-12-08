@@ -283,6 +283,13 @@ kbd { font: 500 11px var(--mono); padding: 1px 5px; border-radius: 3px; border: 
 .lane .s { font-size: 12.5px; line-height: 1.3; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
 .inbox-why { min-height: 40px; margin-top: 8px; padding-top: 8px; border-top: 1px solid var(--line); font-size: 13px; color: var(--muted); }
 .inbox-why b { color: var(--ink); font-weight: 600; }
+/* Disagree with the model: move the selected message; the row keeps a pen mark */
+.inbox-move { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-top: 6px; }
+.inbox-move[hidden] { display: none; }
+.inbox-move .label { font: 11px var(--mono); color: var(--faint); margin-right: 2px; }
+.inbox-move .pill { min-height: 30px; padding: 4px 10px; font-size: 12px; }
+.lane li.mine button { box-shadow: inset 2px 0 var(--accent); padding-left: 7px; }
+.lane li.mine .f::before { content: "You · "; color: var(--accent); }
 
 /* AI use check: answers stack like conditions on a credit file; the outcome is stamped wide */
 .policy { display: flex; flex-direction: column; min-height: 388px; border-top: 1px solid var(--line); }
