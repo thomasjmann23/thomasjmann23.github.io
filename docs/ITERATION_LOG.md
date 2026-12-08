@@ -2,6 +2,15 @@
 
 Newest first. One entry per run.
 
+## 2026-12-08 — Disagree with the model in the inbox demo
+- **Category:** interactivity (backlog #3)
+- **Problem:** the inbox triage demo only showed the model's call. The point of the real system (and of Thomas's governance work) is that a person stays in charge of the result, and the demo gave a reader no way to overrule it.
+- **What:** selecting a filed message now shows, under its reason, a small "Disagree? Move to" group with the two other lanes. Picking one moves the row into that lane with the same FLIP glide used for filing, keeps keyboard focus on it, updates both lane counts, and marks the row with a cobalt pen mark and a "You ·" prefix. The reason line (a polite live region, so it is announced) then reads "You: Hand off. The model said Act today: <reason>", so the model's call stays on the record. Moving it back to the model's lane clears the override. A newer copy of the same message now replaces older copies in any lane (not just its own), and inherits focus and selection if the reader was on it. Lanes never drop the row the reader is on. Reduced motion: no glide. Footnote and the at-rest prompt mention moving. No claims about Thomas added.
+- **PR:** see the PR for daily/2026-12-08-disagree-with-model.
+- **Checks:** tools/check.py all pages at 1440/390: ALL CHECKS PASSED. Playwright at 1440 light / 390 dark: Enter on a message selects it, Tab reaches the move buttons with the focus ring, Enter/Space moves the row (focus and pressed state follow, counts update), moving back clears the mark, ticker runs on afterwards with no console errors. Screenshots reviewed. New colour pair: accent on accent wash, 5.1:1 light / 6.2:1 dark. Lighthouse not re-run (behaviour and a few CSS rules; last run 12-06).
+- **Preview:** not republished (optional).
+- **Suggested next:** performance #6 (phone layout shifts on two studies) or interactivity #4 (contents-rail progress). Possible follow-up: lane rows could be one tab stop with arrow keys, so the move buttons are fewer Tabs away.
+
 ## 2026-12-07 — The nav no longer throws you back up the page
 - **Category:** accessibility / design polish (backlog #6)
 - **Problem:** backlog #6 said toggling the theme on a long study scrolled the page up a few hundred px. It was wider than that and not the view transition: it happened under reduced motion too, on every page, at both widths, whenever anything in the sticky nav got focus (a click on the theme toggle or command-menu button, Tab onto a nav link, focus returning to the menu button). Each time the page jumped back exactly 460px. Cause: `html { scroll-padding-top: 80px }` (which keeps anchors and focused content clear of the sticky nav) also applied to the nav's own controls, which sit inside that 80px band, so the browser "scrolled them into view".
