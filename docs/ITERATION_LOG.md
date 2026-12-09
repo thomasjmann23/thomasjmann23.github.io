@@ -2,6 +2,15 @@
 
 Newest first. One entry per run.
 
+## 2026-12-09 — Studies stop nudging the page on phones
+- **Category:** performance (backlog #5)
+- **Problem:** two studies (lumos, td-credit-assist) logged two layout shifts each on phones (~0.021 each, 0.043 total) while reading, and on desktop two studies logged tiny shifts inside the contents rail. Attribution traced all of them to the contents list: the current section's label went `font-weight: 600`, and a bolder label is wider, so some two-line titles re-wrapped to three (or back), the list grew or shrank by one line (~20px) and on phones everything below it (the whole article) moved.
+- **What:** one CSS change: the current section no longer changes weight. It is still marked by ink colour (from muted), the cobalt section number and, on wide screens, the sliding cobalt marker. A hidden bold copy to reserve the width was tried first and rejected: it left blank lines under any title whose bold version wraps longer.
+- **PR:** see the PR for daily/2026-12-09-phone-study-shifts.
+- **Checks:** tools/check.py all pages at 1440/390: ALL CHECKS PASSED. Layout-shift attribution over all 9 studies at 390 and 1440 while scrolling: 0 on every one (main: 0.043 on lumos and td at 390; 0.0012–0.0018 on two studies at 1440). Contents rail reviewed at 1440 light and 390 dark. No new colours or controls; link names unchanged. Lighthouse not re-run (one CSS declaration; last run 12-06).
+- **Preview:** not republished (optional).
+- **Suggested next:** accessibility #5 (inbox lanes as one tab stop) or interactivity #3 (contents rail "§ 5 of 11" and phone "current section" bar). Lighthouse is due a weekly run.
+
 ## 2026-12-08 — Disagree with the model in the inbox demo
 - **Category:** interactivity (backlog #3)
 - **Problem:** the inbox triage demo only showed the model's call. The point of the real system (and of Thomas's governance work) is that a person stays in charge of the result, and the demo gave a reader no way to overrule it.
