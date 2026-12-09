@@ -526,7 +526,8 @@ kbd { font: 500 11px var(--mono); padding: 1px 5px; border-radius: 3px; border: 
 .toc .n { font: 12px/1.65 var(--mono); color: var(--faint); }
 .toc a:hover { color: var(--ink); font-stretch: 106%; }
 .toc a:focus-visible { outline-offset: -2px; }
-.toc a[aria-current] { color: var(--ink); font-weight: 600; }
+/* no weight change: a bolder label can re-wrap to another line and move the page */
+.toc a[aria-current] { color: var(--ink); }
 .toc a[aria-current] .n { color: var(--accent); }
 /* one marker that slides from section to section along the rail's hairline */
 .toc-mark { position: absolute; left: -1px; top: 0; width: 2px; height: 0; background: var(--accent); opacity: 0; pointer-events: none;
