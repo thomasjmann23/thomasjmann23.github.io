@@ -2,6 +2,15 @@
 
 Newest first. One entry per run.
 
+## 2026-12-10 — The inbox lanes are one tab stop
+- **Category:** accessibility (backlog #5)
+- **Problem:** every filed message in the inbox demo was its own tab stop (7–8 of them), so a keyboard reader had to Tab through all three lanes to reach the "Disagree? Move to" buttons, or to leave the demo.
+- **What:** the three lanes are now one tab stop (roving tabindex). Tab lands on the selected message, or the last one visited, or (before any visit) the newest at the top; Up/Down move within a lane, Left/Right move to the same row in the next lane that has messages, Home/End jump to a lane's first/last. Enter/Space selects as before, and the next Tab reaches the move buttons. The stop survives the ticker: if its row is replaced by a newer copy the copy takes over, and if its row is trimmed the stop falls back to the selected or top message. The lanes are a group named "Filed messages", described by a visually hidden hint ("One tab stop: arrow keys move between messages and lanes."). No visual change.
+- **PR:** see the PR for daily/2026-12-10-inbox-one-tab-stop.
+- **Checks:** tools/check.py all pages at 1440/390: ALL CHECKS PASSED. Playwright at 1440 light / 390 dark: one Tab from the inbox tab reaches the lanes; exactly one row has tabindex 0 before, during and after ticks; arrows and Home/End behave as above; Enter selects, Tab reaches "Act today", Enter moves the row and focus follows; Shift+Tab leaves the lanes in one step; no console errors. Focus ring checked in the phone dark screenshot. Lighthouse (mobile, home): 95/100/100/100 (weekly run).
+- **Preview:** not republished (optional).
+- **Suggested next:** interactivity #3 (contents rail "§ 5 of 11" and a phone "current section" bar), or the same roving pattern for the 8-K feed if its Tab cost is as high.
+
 ## 2026-12-09 — Studies stop nudging the page on phones
 - **Category:** performance (backlog #5)
 - **Problem:** two studies (lumos, td-credit-assist) logged two layout shifts each on phones (~0.021 each, 0.043 total) while reading, and on desktop two studies logged tiny shifts inside the contents rail. Attribution traced all of them to the contents list: the current section's label went `font-weight: 600`, and a bolder label is wider, so some two-line titles re-wrapped to three (or back), the list grew or shrank by one line (~20px) and on phones everything below it (the whole article) moved.

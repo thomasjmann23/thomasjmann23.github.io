@@ -7,7 +7,7 @@ Pick from the top unless yesterday's log suggests something better. Rotate categ
 2. **Project showcases:** a similar replay for another project (e.g. the SBA FOIA analyzer), only if its repo supports the steps shown.
 3. **Interactivity:** the contents rail on studies could show a small "§ 5 of 11" and reading time in its label; and on phones a compact sticky "current section" bar instead of the list above the text.
 4. **SEO/social:** when the next study lands, check its auto-drawn card (`assets/og/r-<id>.png`) still reads well; if a title is very long, consider a shorter `shortTitle` field for the card.
-5. **Accessibility:** inbox lanes as one tab stop (arrow keys between rows), so the new move buttons are a short Tab away.
+5. **Accessibility:** check the 8-K feed's Tab cost (each alert row plus its Pin toggle); if high, a roving tab stop like the inbox lanes.
 
 ## Questions for Thomas
 - The site now offers a one-page PDF résumé built from the site's data. Happy with it as your public CV, or would you rather it link to a version you maintain?
