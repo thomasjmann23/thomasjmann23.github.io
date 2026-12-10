@@ -75,11 +75,12 @@
         </div>
         <div class="lab-panel" id="lab-inbox" role="tabpanel" aria-labelledby="tab-inbox">
           <div class="reading" aria-hidden="true"></div>
-          <div class="lanes">
+          <div class="lanes" role="group" aria-label="Filed messages" aria-describedby="lanes-hint">
             <section class="lane act" aria-labelledby="lane-act"><h3 id="lane-act">Act today <span class="n">0</span></h3><ol></ol></section>
             <section class="lane hand" aria-labelledby="lane-hand"><h3 id="lane-hand">Hand off <span class="n">0</span></h3><ol></ol></section>
             <section class="lane fyi" aria-labelledby="lane-fyi"><h3 id="lane-fyi">FYI <span class="n">0</span></h3><ol></ol></section>
           </div>
+          <p class="sr-only" id="lanes-hint">One tab stop: arrow keys move between messages and lanes.</p>
           <p class="inbox-why" aria-live="polite">Select a message to see why it landed there, or to move it.</p>
           <p class="demo-foot">A toy version of the LLM triage I built for a busy lending inbox: every message gets a lane and a one-line reason. Disagree? Select a message and move it; the model's call stays on the record. Lanes and messages here are illustrative.</p>
         </div>

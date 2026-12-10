@@ -991,6 +991,34 @@
     const counts = { act: 0, hand: 0, fyi: 0 };
     const count = (k, d) => { $('.n', lane(k)).textContent = counts[k] += d; };
     const has = x => x.contains(document.activeElement);
+    // The three lanes are one tab stop (roving tabindex): Tab lands on the
+    // selected or last-visited message, arrow keys move between messages and
+    // lanes, and the next Tab reaches the move buttons.
+    const lanesEl = $('.lanes', panel);
+    let stop = null, chosen = false; // until the reader visits a row, the stop follows the newest
+    const rows = () => $$('.lane button', panel);
+    const rove = () => {
+      const all = rows();
+      if (!chosen || !all.includes(stop)) stop = all.find(b => b.getAttribute('aria-pressed') === 'true') || all[0] || null;
+      all.forEach(b => { b.tabIndex = b === stop ? 0 : -1; });
+    };
+    lanesEl.addEventListener('focusin', e => { const b = e.target.closest('.lane button'); if (b) { stop = b; chosen = true; rove(); } });
+    lanesEl.addEventListener('keydown', e => {
+      const b = e.target.closest('.lane button'); if (!b || e.altKey || e.ctrlKey || e.metaKey) return;
+      const cols = $$('.lane ol', panel).map(ol => $$('button', ol));
+      const c = cols.findIndex(col => col.includes(b)), r = cols[c].indexOf(b);
+      let t = null;
+      if (e.key === 'ArrowDown') t = cols[c][r + 1];
+      else if (e.key === 'ArrowUp') t = cols[c][r - 1];
+      else if (e.key === 'Home') t = cols[c][0];
+      else if (e.key === 'End') t = cols[c][cols[c].length - 1];
+      else if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') {
+        const d = e.key === 'ArrowRight' ? 1 : -1;
+        for (let i = c + d; i >= 0 && i < cols.length && !t; i += d) if (cols[i].length) t = cols[i][Math.min(r, cols[i].length - 1)];
+      } else return;
+      e.preventDefault();
+      if (t) t.focus();
+    });
     // "Disagree with the model": the selected message can be moved to another
     // lane. The model's lane and reason stay on the row, so the override is visible.
     const moveBox = h('div', { class: 'inbox-move', role: 'group', 'aria-label': 'Move this message', hidden: '' });
@@ -1029,9 +1057,10 @@
       trim(ol);
       glide(li, from);
       showWhy(li);
+      rove();
     };
     const file = (m, from) => {
-      const btn = h('button', { type: 'button', 'aria-pressed': 'false' }, h('span', { class: 'f', text: m.from }), h('span', { class: 's', text: m.s }));
+      const btn = h('button', { type: 'button', 'aria-pressed': 'false', tabindex: '-1' }, h('span', { class: 'f', text: m.from }), h('span', { class: 's', text: m.s }));
       const li = h('li', {}, btn), ol = $('ol', lane(m.l));
       btn.addEventListener('click', () => showWhy(li));
       li._m = m; li.dataset.s = m.s; li.dataset.l = m.l;
@@ -1041,6 +1070,7 @@
       $$('.lane li', panel).forEach(x => {
         if (x.dataset.s !== m.s) return;
         if (has(x)) refocus = true;
+        if ($('button', x) === stop) stop = btn;
         if ($('button', x).getAttribute('aria-pressed') === 'true') sel = true;
         x.remove();
       });
@@ -1050,6 +1080,7 @@
       if (sel) showWhy(li);
       count(m.l, 1);
       glide(li, from);
+      rove();
     };
     const next = () => {
       const m = MAIL[last = pickNot(MAIL.length, last)];
