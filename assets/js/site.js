@@ -704,7 +704,8 @@
 
   /* Contents for a long study: one numbered entry per section (h2), like the index of a credit file.
      On wide screens it is a sticky rail beside the text and a cobalt marker slides to the section being read
-     (aria-current="location"); on narrow screens it is a plain list above the text. */
+     (aria-current="location"); on narrow screens it is a plain list above the text. A mono line under the label
+     gives the length (sections, minutes) and, once reading, the section number and minutes left. */
   function articleToc(prose) {
     const hs = $$('h2', prose);
     if (hs.length < 3) return null;
@@ -723,7 +724,23 @@
     });
     const mark = h('li', { class: 'toc-mark', 'aria-hidden': 'true' });
     const list = h('ol', {}, items, mark);
-    const nav = h('nav', { class: 'toc', 'aria-labelledby': 'toc-h' }, h('h2', { id: 'toc-h', class: 'label', text: 'Contents' }), list);
+    // Reading time, counted from the text itself (230 words a minute): words[k] is section k's share,
+    // pre the words before the first section
+    const words = hs.map(() => 0);
+    let pre = 0, sec = -1;
+    for (const el of prose.children) {
+      const k = hs.indexOf(el);
+      if (k >= 0) sec = k;
+      const n = (el.textContent.match(/\S+/g) || []).length;
+      if (sec < 0) pre += n; else words[sec] += n;
+    }
+    // a reference list isn't read through
+    hs.forEach((hd, k) => { if (/^(sources|references)$/i.test(hd.textContent.trim())) words[k] = 0; });
+    const mins = n => Math.max(1, Math.round(n / 230));
+    const total = pre + words.reduce((a, b) => a + b, 0);
+    const pad = n => String(n).padStart(2, '0');
+    const meta = h('p', { class: 'toc-meta', text: `${hs.length} sections · ${mins(total)} min read` });
+    const nav = h('nav', { class: 'toc', 'aria-labelledby': 'toc-h' }, h('h2', { id: 'toc-h', class: 'label', text: 'Contents' }), meta, list);
     let cur = -2, raf = 0;
     const update = () => {
       raf = 0;
@@ -734,6 +751,9 @@
       if (i === cur) return;
       cur = i;
       items.forEach((li, k) => { const a = li.firstChild; if (k === i) a.setAttribute('aria-current', 'location'); else a.removeAttribute('aria-current'); });
+      // while reading: where you are and what is left, from the start of the current section
+      meta.textContent = i < 0 ? `${hs.length} sections · ${mins(total)} min read`
+        : `${pad(i + 1)} of ${pad(hs.length)} · ${(left => left ? mins(left) + ' min left' : 'end of text')(words.slice(i).reduce((a, b) => a + b, 0))}`;
       if (i < 0) { mark.classList.remove('on'); return; }
       mark.style.transform = `translateY(${items[i].offsetTop}px)`;
       mark.style.height = items[i].offsetHeight + 'px';

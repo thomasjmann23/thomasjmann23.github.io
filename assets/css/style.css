@@ -520,7 +520,9 @@ kbd { font: 500 11px var(--mono); padding: 1px 5px; border-radius: 3px; border: 
 .article-body { display: grid; grid-template-columns: minmax(0, 1fr); }
 .article-body[aria-busy="true"] { min-height: 100vh; min-height: 100svh; }
 .toc { padding: 24px 0 32px; border-top: 1px solid var(--ink); }
-.toc h2 { margin-bottom: 12px; }
+.toc h2 { margin-bottom: 2px; }
+/* one fixed line, so a longer or shorter count never re-wraps and moves the list */
+.toc-meta { font: 12px/1.4 var(--mono); color: var(--muted); font-variant-numeric: tabular-nums; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; margin: 0 0 12px; }
 .toc ol { position: relative; border-left: 1px solid var(--line); }
 .toc li:not(.toc-mark) a { display: grid; grid-template-columns: 2.4em minmax(0, 1fr); gap: 4px; padding: 6px 0 6px 14px; text-decoration: none; color: var(--muted); font-size: 15px; line-height: 1.3; transition: color .2s, font-stretch .35s var(--ease-out); }
 .toc .n { font: 12px/1.65 var(--mono); color: var(--faint); }

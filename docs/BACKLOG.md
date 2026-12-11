@@ -5,7 +5,7 @@ Pick from the top unless yesterday's log suggests something better. Rotate categ
 ## Up next
 1. **Content:** each project detail page could show "What I'd do next" or "What it taught me", only from what the repo shows.
 2. **Project showcases:** a similar replay for another project (e.g. the SBA FOIA analyzer), only if its repo supports the steps shown.
-3. **Interactivity:** the contents rail on studies could show a small "§ 5 of 11" and reading time in its label; and on phones a compact sticky "current section" bar instead of the list above the text.
+3. **Interactivity:** on phones, a compact sticky "current section" bar (reusing the contents line "05 of 11 · 22 min left") instead of only the list above the text. Must not shift layout or cover the nav.
 4. **SEO/social:** when the next study lands, check its auto-drawn card (`assets/og/r-<id>.png`) still reads well; if a title is very long, consider a shorter `shortTitle` field for the card.
 5. **Accessibility:** check the 8-K feed's Tab cost (each alert row plus its Pin toggle); if high, a roving tab stop like the inbox lanes.
 
