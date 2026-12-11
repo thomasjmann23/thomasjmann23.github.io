@@ -2,6 +2,15 @@
 
 Newest first. One entry per run.
 
+## 2026-12-11 — The contents rail says where you are
+- **Category:** interactivity (backlog #3, first half)
+- **Problem:** the studies run 18–30 minutes, but nothing told a reader how long one was, or how far through they were.
+- **What:** a mono line under "Contents" gives the length at rest ("11 sections · 30 min read") and, once a section is current, the position and what is left ("05 of 11 · 22 min left"; "end of text" in the sources). Minutes are counted from the article's own words at 230 a minute; a section titled Sources/References counts as zero, since nobody reads a reference list through. The line is a fixed single line (nowrap, tabular figures), so updates never re-wrap the list. It updates with the existing current-section logic, so it costs no extra scroll work. It is a plain paragraph, not a live region, so screen readers hear it once with the contents, not on every scroll. No claims about Thomas added.
+- **PR:** see the PR for daily/2026-12-11-contents-progress.
+- **Checks:** tools/check.py all pages at 1440/390: ALL CHECKS PASSED. Playwright over all 9 studies at 1440 light and the first 3 at 390 dark, scrolling top to bottom: the line steps through every section, layout shift 0 on each, line never clipped, no console errors. Rail screenshots reviewed (1440 light, 390 dark). Text colour is the existing --muted on the page background. Lighthouse not re-run (a few lines of JS/CSS; last run 12-10).
+- **Preview:** not republished (optional).
+- **Suggested next:** the second half of #3, a compact sticky "current section" bar on phones (the list sits above the text there, so the new line is only seen at the start), or project showcases #1/#2.
+
 ## 2026-12-10 — The inbox lanes are one tab stop
 - **Category:** accessibility (backlog #5)
 - **Problem:** every filed message in the inbox demo was its own tab stop (7–8 of them), so a keyboard reader had to Tab through all three lanes to reach the "Disagree? Move to" buttons, or to leave the demo.
