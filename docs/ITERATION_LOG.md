@@ -2,6 +2,15 @@
 
 Newest first. One entry per run.
 
+## 2026-12-12 — The 8-K feed is one tab stop
+- **Category:** accessibility (backlog #5)
+- **Problem:** every alert in the 8-K demo had two tab stops (the alert and its Pin button), so with 6–14 alerts a keyboard reader pressed Tab 12–28 times to get through or past the feed.
+- **What:** the feed is now one tab stop (roving tabindex), the same pattern as the inbox lanes. Tab lands on the last control visited, or (before any visit) the top visible alert; Up/Down move between visible alerts in the same column, Left/Right between an alert and its Pin, Home/End jump to the first/last visible alert. Enter/Space open the reason or pin as before, and focus follows a pinned row to the top. The stop moves to the top visible alert if its row is filtered out or trimmed by the ticker. The feed is described by a visually hidden hint ("One tab stop: up and down arrows move between alerts, left and right between an alert and its Pin button."). No visual change, no claims about Thomas added.
+- **PR:** see the PR for daily/2026-12-12-feed-one-tab-stop.
+- **Checks:** tools/check.py all pages at 1440/390: ALL CHECKS PASSED. Playwright at 1440 light / 390 dark: exactly one feed control has tabindex 0 before, during and after ticks and after filtering; Tab from the last filter lands on the top alert, the next Tab leaves the feed; arrows, Home/End and Enter on Pin behave as above; no console errors. Focus ring checked in the phone dark screenshot. Lighthouse not re-run (a few lines of JS; last run 12-10).
+- **Preview:** not republished (optional).
+- **Suggested next:** a non-interactivity category: content #1 or showcases #2 if repo access allows, otherwise design polish or SEO. Interactivity #3 (phone "current section" bar) after that.
+
 ## 2026-12-11 — The contents rail says where you are
 - **Category:** interactivity (backlog #3, first half)
 - **Problem:** the studies run 18–30 minutes, but nothing told a reader how long one was, or how far through they were.
