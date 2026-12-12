@@ -91,7 +91,8 @@
             <button type="button" data-p="watch" aria-pressed="false">Watch</button>
             <button type="button" data-p="info" aria-pressed="false">Info</button>
           </div>
-          <ol class="feed" aria-label="Simulated 8-K alerts"></ol>
+          <ol class="feed" aria-label="Simulated 8-K alerts" aria-describedby="feed-hint"></ol>
+          <p class="sr-only" id="feed-hint">One tab stop: up and down arrows move between alerts, left and right between an alert and its Pin button.</p>
           <p class="sr-only filter-status" role="status"></p>
           <p class="demo-foot">Each filing is tagged by its 8-K item and given a priority with a one-line reason, the way a credit team would want it. Select an alert to see why; pin one to keep it on top.</p>
         </div>

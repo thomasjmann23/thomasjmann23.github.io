@@ -937,6 +937,27 @@
         li.animate([{ transform: `translateY(${from.top - to.top}px)` }, { transform: 'none' }], { duration: 420, easing: 'cubic-bezier(.16, 1, .3, 1)' });
       }
     };
+    // The feed is one tab stop (roving tabindex), like the inbox lanes: Tab lands
+    // on the last-visited control, or the top visible alert; Up/Down move between
+    // visible alerts in the same column, Left/Right between an alert and its Pin.
+    let stop = null, chosen = false; // until the reader visits an alert, the stop follows the top one
+    const cells = () => $$('.alert:not([hidden])', feed).map(li => [$('.open-why', li), $('.pin', li)]);
+    const rove = () => {
+      const grid = cells(), all = grid.flat();
+      if (!chosen || !all.includes(stop)) stop = grid[0]?.[0] || null;
+      $$('.alert button', feed).forEach(b => { b.tabIndex = b === stop ? 0 : -1; });
+    };
+    feed.addEventListener('focusin', e => { const b = e.target.closest('.alert button'); if (b) { stop = b; chosen = true; rove(); } });
+    feed.addEventListener('keydown', e => {
+      const b = e.target.closest('.alert button'); if (!b || e.altKey || e.ctrlKey || e.metaKey) return;
+      const grid = cells(), r = grid.findIndex(row => row.includes(b)), c = grid[r].indexOf(b);
+      const go = { ArrowDown: () => grid[r + 1]?.[c], ArrowUp: () => grid[r - 1]?.[c], Home: () => grid[0][c],
+        End: () => grid[grid.length - 1][c], ArrowRight: () => grid[r][1], ArrowLeft: () => grid[r][0] }[e.key];
+      if (!go) return;
+      e.preventDefault();
+      const t = go();
+      if (t && t !== b) t.focus();
+    });
     const setPin = (li, on) => {
       // Pinned rows sit above the rule in the order they were pinned; an unpinned
       // row goes back to the top of the live stream. Either way: just before the
@@ -950,10 +971,10 @@
       const it = ITEMS[last = pickNot(ITEMS.length, last)];
       const co = COS[lastCo = pickNot(COS.length, lastCo)];
       clock += 1 + Math.floor(Math.random() * 6);
-      const btn = h('button', { type: 'button', class: 'open-why', 'aria-expanded': 'false' },
+      const btn = h('button', { type: 'button', class: 'open-why', 'aria-expanded': 'false', tabindex: '-1' },
         h('span', { class: 'tk', text: co[0] }), h('span', { class: 'hd', text: it.hd }), h('span', { class: 'pri ' + it.p, text: it.p }),
         h('span', { class: 'meta', text: `${clockText(clock)} ET · Item ${it.code} · ${co[1]}` }), h('span', { class: 'why', text: 'Why: ' + it.why }));
-      const pin = h('button', { type: 'button', class: 'pin', 'aria-pressed': 'false', 'aria-label': `Pin ${co[0]} alert, Item ${it.code}` },
+      const pin = h('button', { type: 'button', class: 'pin', 'aria-pressed': 'false', tabindex: '-1', 'aria-label': `Pin ${co[0]} alert, Item ${it.code}` },
         h('span', { class: 'ic', 'aria-hidden': 'true' }), h('span', { text: 'Pin' }));
       $('.ic', pin).innerHTML = '<svg viewBox="0 0 16 16" focusable="false"><path d="M5.5 2h5M7 2v4L4.5 9h7L9 6V2M8 9v5"/></svg>';
       const li = h('li', { class: 'alert' }, btn, pin);
@@ -974,6 +995,7 @@
     const push = () => {
       feed.insertBefore(make(), firstLoose());
       while (feed.children.length > 14) { const x = [...feed.children].reverse().find(r => !r.classList.contains('pinned') && !has(r)); if (!x) break; x.remove(); }
+      rove();
     };
     for (let k = 0; k < 6; k++) push();
     $('.demo-filters').addEventListener('click', e => {
@@ -981,6 +1003,7 @@
       filter = b.dataset.p;
       $$('.demo-filters button').forEach(x => x.setAttribute('aria-pressed', String(x === b)));
       $$('.alert', feed).forEach(li => { li.hidden = filter !== 'all' && li.dataset.p !== filter; });
+      rove();
       const shown = $$('.alert', feed).filter(li => !li.hidden).length;
       status.textContent = filter === 'all' ? `Showing all ${shown} alerts` : `${shown} ${filter} alert${shown === 1 ? '' : 's'} shown`;
     });
