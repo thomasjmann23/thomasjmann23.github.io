@@ -2,6 +2,15 @@
 
 Newest first. One entry per run.
 
+## 2026-12-13 — Pages print like a filed report
+- **Category:** design polish
+- **Problem:** printing (or "Save as PDF") a study, project or the career page used the screen theme: in dark mode the text printed pale grey on white and the research figures kept their dark palette. The back link and "Copy link" printed, the hero name on home printed with its letters spread apart (the pointer effect's per-letter boxes are sized for the screen), entrance animations could freeze mid-way, and headings could be stranded at the foot of a page. A 30-minute study came to 27 A4 pages.
+- **What:** a print stylesheet that treats each page as a document: ink on white whatever the screen theme (the dark tokens are overridden in print; research figures' dark palette now applies on screen only), no nav, lab, back link, share button or motion, A4 with 16mm margins, print-sized type for studies (10.5pt body), headings kept with their text, figures, tables and pipeline steps not split across pages, and a running foot in Plex Mono with the page's own address (from its canonical link, set by `printUrl()` in `site.js`) and "page / pages", using CSS page-margin boxes. The contents list prints as the study's index. The study now prints in 21 pages. No screen change, no claims about Thomas added.
+- **PR:** see the PR for daily/2026-12-13-print-like-a-file.
+- **Checks:** tools/check.py all pages at 1440/390: ALL CHECKS PASSED. Playwright PDFs of home, work, a project and the newest study in light and dark system themes and with the toggle set to dark: computed text is ink (#16181c / #3d4148) on white in every case, figure text is ink in print and stays light-on-dark on screen; pages reviewed as images (running foot, page counts, hero name, stat figures, figure page). Lighthouse not re-run (print-only CSS and a few lines of JS; last run 12-10).
+- **Preview:** not republished (optional).
+- **Suggested next:** interactivity #3 (phone "current section" bar) or motion; content #1 and showcases #2 still need access to the project repos.
+
 ## 2026-12-12 — The 8-K feed is one tab stop
 - **Category:** accessibility (backlog #5)
 - **Problem:** every alert in the 8-K demo had two tab stops (the alert and its Pin button), so with 6–14 alerts a keyboard reader pressed Tab 12–28 times to get through or past the feed.

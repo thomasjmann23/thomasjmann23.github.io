@@ -187,8 +187,15 @@
     set('meta[name="description"]', description); set('meta[property="og:description"]', description);
     set('meta[property="og:title"]', title); set('meta[property="og:url"]', url); set('meta[property="og:type"]', type);
     set('link[rel="canonical"]', url);
+    printUrl();
     if (noindex) document.head.append(h('meta', { name: 'robots', content: 'noindex' }));
   }
+  // the printed page's running foot names where it came from (style.css @page; a string custom property)
+  function printUrl() {
+    const c = $('link[rel="canonical"]');
+    if (c) root.style.setProperty('--print-url', JSON.stringify(c.href.replace(/^https?:\/\//, '').replace(/\/$/, '')));
+  }
+  printUrl();
   function personSchema(d) {
     const job = d.experience[0];
     const ld = {
@@ -627,7 +634,8 @@
     let depth = 1, i = open;
     for (; i < css.length && depth; i++) depth += css[i] === '{' ? 1 : css[i] === '}' ? -1 : 0;
     const inner = css.slice(open, i - 1).replace(/([^{}]+)\{/g, (m, sel) => sel.split(',').map(x => ':host(.dark) ' + x.trim()).join(',') + '{');
-    return css.slice(0, at) + inner + css.slice(i);
+    // screen only: on paper the figure is always its light palette
+    return css.slice(0, at) + '@media screen{' + inner + '}' + css.slice(i);
   }
   function figMarks(svg) {
     const vb = svg.viewBox.baseVal, W = (vb && vb.width) || 1, H = (vb && vb.height) || 1;
