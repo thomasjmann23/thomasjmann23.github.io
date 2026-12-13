@@ -639,9 +639,39 @@ kbd { font: 500 11px var(--mono); padding: 1px 5px; border-radius: 3px; border: 
     animation: none !important; transition: none !important;
   }
 }
+/* ---------- Print: a page prints like a filed report ----------
+   Ink on white whatever the screen theme, no chrome or motion, headings kept with their text, and a running
+   foot with the page's address and "page / pages" (page-margin boxes; --print-url is set from the canonical link). */
+@page { size: A4; margin: 16mm 16mm 18mm;
+  @bottom-left { content: var(--print-url, "thomasjmann23.github.io"); font: 7.5pt "IBM Plex Mono", monospace; color: #5f646c; }
+  @bottom-right { content: counter(page) " / " counter(pages); font: 7.5pt "IBM Plex Mono", monospace; color: #5f646c; } }
 @media print {
-  .site-nav, .demo, .filters, .cta, .footer, .palette { display: none !important; }
+  html:root:root { /* (0,2,1): beats both dark-theme selectors */
+    --bg: #fff; --bg-2: #f1f1ed; --panel: #fff; --ink: #16181c; --muted: #3d4148; --faint: #50555d;
+    --line: rgba(22, 24, 28, .18); --line-2: rgba(22, 24, 28, .35);
+    --accent: #2346d8; --accent-ink: #fff; --accent-wash: rgba(35, 70, 216, .08);
+    --high: #a8321f; --watch: #7d5300; --info: #2b5596;
+    color-scheme: light;
+  }
+  body { background: #fff; }
+  .site-nav, .demo, .filters, .cta, .footer, .palette, .skip, .back, .share, .hero-top, .toc-mark, .toc-meta, .prose-wait { display: none !important; }
   body::after { display: none; }
+  *, *::before, *::after { animation: none !important; transition: none !important; }
+  .wrap { width: 100%; }
+  .hero .press .ch { width: auto !important; font-stretch: inherit !important; font-weight: inherit !important; } /* pressName() boxes are screen-sized */
+  .detail-hero { padding: 0 0 20px; }
+  .detail-hero h1 { font-size: 34pt; }
+  .detail-hero .tag { font-size: 15pt; }
+  .prose { max-width: none; font-size: 10.5pt; line-height: 1.5; padding-bottom: 0; }
+  .prose h2 { font-size: 17pt; margin-top: 22pt; }
+  .prose h3 { font-size: 12.5pt; margin-top: 14pt; }
+  .prose p, .prose ul, .prose ol, .prose blockquote { margin-bottom: 9pt; }
+  .prose table { display: table; font-size: 9pt; }
+  .toc { padding: 0 0 12pt; }
+  .toc li:not(.toc-mark) a { padding: 2pt 0 2pt 10pt; font-size: 10pt; }
+  h1, h2, h3, h4, .toc h2 { break-after: avoid; }
+  img, .fig, figure, table, pre, blockquote, tr, .card, .pipeline li, .story .step { break-inside: avoid; }
+  p, li { orphans: 3; widows: 3; }
 }
 @media (forced-colors: active) { .verdict-card { border-left-color: CanvasText; }
   .chunks .bar::after, .flow li + li::before, .story::after, .rungs li::before { background: CanvasText; } }
