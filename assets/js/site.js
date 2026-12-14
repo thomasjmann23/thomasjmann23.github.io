@@ -604,7 +604,9 @@
       }
       const toc = articleToc(prose);
       body.replaceChildren(...(toc ? [toc.nav, prose] : [prose]));
-      if (toc) toc.start();
+      // the bar sits right after the nav, in reading and tab order, and outside the article's entrance
+      // animation (its transform would make a fixed bar scroll with the text)
+      if (toc) { $('.toc-bar')?.remove(); $('.site-nav').after(toc.bar); toc.start(); }
       liveFigures(prose);
       // the browser looked for #section before the article existed: go there now
       const target = location.hash.length > 1 && document.getElementById(decodeURIComponent(location.hash.slice(1)));
@@ -748,20 +750,39 @@
     const total = pre + words.reduce((a, b) => a + b, 0);
     const pad = n => String(n).padStart(2, '0');
     const meta = h('p', { class: 'toc-meta', text: `${hs.length} sections · ${mins(total)} min read` });
+    // Phones and tablets: the list sits above the text, so once it has scrolled away a thin bar under the nav (placed after the nav by the caller)
+    // keeps the same line in view (section, title, minutes left) and is a link back to the list. It is fixed,
+    // so showing it or changing its text never moves the page; a cobalt rule under it fills section by section.
+    const barN = h('span', { class: 'n' }), barT = h('span', { class: 't' }), barM = h('span', { class: 'm' }), barP = h('span', { class: 'p', 'aria-hidden': 'true' });
+    const bar = h('a', { class: 'toc-bar', href: '#toc-h' }, barN, barT, barM, h('span', { class: 'sr-only', text: ', back to contents' }), barP);
     const nav = h('nav', { class: 'toc', 'aria-labelledby': 'toc-h' }, h('h2', { id: 'toc-h', class: 'label', text: 'Contents' }), meta, list);
-    let cur = -2, raf = 0;
+    let cur = -2, raf = 0, shown = null;
+    const showBar = on => { if (on === shown) return; shown = on; bar.classList.toggle('on', on); if (on) bar.removeAttribute('tabindex'); else bar.tabIndex = -1; };
+    const placeBar = () => {
+      // only while the list is off screen and the reader is still in the text
+      const top = parseFloat(getComputedStyle(bar).top) || 0;
+      showBar(cur >= 0 && list.getBoundingClientRect().bottom < top && prose.getBoundingClientRect().bottom > top + bar.offsetHeight + 40);
+    };
     const update = () => {
       raf = 0;
       // a section is current once its heading passes a third of the way up the screen
       const line = innerHeight / 3;
       let i = -1;
       for (let k = 0; k < hs.length && hs[k].getBoundingClientRect().top <= line; k++) i = k;
-      if (i === cur) return;
+      if (i === cur) return placeBar();
       cur = i;
       items.forEach((li, k) => { const a = li.firstChild; if (k === i) a.setAttribute('aria-current', 'location'); else a.removeAttribute('aria-current'); });
       // while reading: where you are and what is left, from the start of the current section
-      meta.textContent = i < 0 ? `${hs.length} sections · ${mins(total)} min read`
-        : `${pad(i + 1)} of ${pad(hs.length)} · ${(left => left ? mins(left) + ' min left' : 'end of text')(words.slice(i).reduce((a, b) => a + b, 0))}`;
+      const left = i < 0 ? total : words.slice(i).reduce((a, b) => a + b, 0);
+      const leftTxt = left ? mins(left) + ' min left' : 'end of text';
+      meta.textContent = i < 0 ? `${hs.length} sections · ${mins(total)} min read` : `${pad(i + 1)} of ${pad(hs.length)} · ${leftTxt}`;
+      if (i >= 0) {
+        barN.textContent = `${pad(i + 1)}/${pad(hs.length)}`;
+        barT.textContent = hs[i].textContent;
+        barM.textContent = leftTxt;
+        barP.style.transform = `scaleX(${total ? (total - left) / total : 1})`;
+      }
+      placeBar();
       if (i < 0) { mark.classList.remove('on'); return; }
       mark.style.transform = `translateY(${items[i].offsetTop}px)`;
       mark.style.height = items[i].offsetHeight + 'px';
@@ -773,7 +794,7 @@
       addEventListener('scroll', queue, { passive: true });
       addEventListener('resize', () => { cur = -2; queue(); }, { passive: true });
     };
-    return { nav, start };
+    return { nav, bar, start };
   }
 
   /* ---------------- Command palette (⌘K) ---------------- */

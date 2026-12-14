@@ -2,6 +2,15 @@
 
 Newest first. One entry per run.
 
+## 2026-12-14 — Phones keep the current section in view
+- **Category:** interactivity (backlog #3, second half)
+- **Problem:** below 1100px the studies' contents list sits above the text, so the "05 of 11 · 22 min left" line added on 12-11 was only seen at the start; once reading, a phone reader had no idea where they were or how much was left, and no quick way back to the contents.
+- **What:** a one-line bar under the sticky nav on screens narrower than 1100px: section number in cobalt mono ("05/11"), the section title (condensed, truncated with an ellipsis), and minutes left ("22 min left ↑"). It appears once a section is current and the contents list has scrolled away, and hides again at the end of the text. It is a link back to the contents ("…, back to contents" for screen readers). A 2px cobalt rule under it fills section by section with the share of reading time done. It is fixed and slides out from under the nav (no slide under reduced motion), so showing it or changing its text never moves the page. It sits right after the nav in the DOM (in tab order only while shown; outside the article's entrance animation, whose transform would otherwise make a fixed bar scroll with the text). With the bar, anchors and focused content land 108px down on narrow screens instead of 80px; the nav's own controls still opt out. Hidden in print and on wide screens (which keep the sticky rail). No claims about Thomas added.
+- **PR:** see the PR for daily/2026-12-14-phone-section-bar.
+- **Checks:** tools/check.py all pages at 1440/390: ALL CHECKS PASSED. Playwright at 390 dark/light (motion and reduced motion), 800 and 1440 over two studies scrolling top to bottom: layout shift 0 (0.0001 under reduced motion), the bar steps through every section at 390/800 and never shows at 1440; bar sits at 61px under the nav; Tab from the last nav control reaches it with the focus ring and the page does not move; Enter lands the contents heading clear of the nav and the bar hides; theme toggle keeps scroll position; no console errors. Screenshots reviewed (390 dark, focus state, 800 light). Text colours are existing pairs (accent, ink, muted on --bg). Lighthouse not re-run (a few lines of JS/CSS; last run 12-10, weekly run due next).
+- **Preview:** not republished (optional).
+- **Suggested next:** Lighthouse weekly run plus a non-interactivity category: SEO/social #4 or performance; content #1 and showcases #2 still need access to the project repos.
+
 ## 2026-12-13 — Pages print like a filed report
 - **Category:** design polish
 - **Problem:** printing (or "Save as PDF") a study, project or the career page used the screen theme: in dark mode the text printed pale grey on white and the research figures kept their dark palette. The back link and "Copy link" printed, the hero name on home printed with its letters spread apart (the pointer effect's per-letter boxes are sized for the screen), entrance animations could freeze mid-way, and headings could be stranded at the foot of a page. A 30-minute study came to 27 A4 pages.
