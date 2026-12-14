@@ -540,7 +540,31 @@ kbd { font: 500 11px var(--mono); padding: 1px 5px; border-radius: 3px; border: 
   .article-body > .toc { grid-column: 2; grid-row: 1; position: sticky; top: 61px; max-height: calc(100vh - 61px); overflow-y: auto; overscroll-behavior: contain; padding-top: 28px; }
   .article-body > .prose { grid-column: 1; grid-row: 1; }
 }
-@media (max-width: 1099.98px) { .toc-mark { display: none; } }
+/* Narrow screens: the list sits above the text, so a one-line bar under the nav carries the current section
+   once the list has scrolled away (site.js shows it). Fixed, so it never moves the page. */
+.toc-bar { display: none; }
+@media (max-width: 1099.98px) {
+  .toc-mark { display: none; }
+  /* anchors and focused content clear the nav and the bar; the nav's own controls still opt out */
+  html:has(.toc-bar) { scroll-padding-top: 108px; }
+  html:has(.toc-bar) .site-nav :is(a, button) { scroll-margin-top: -108px; }
+  .toc-bar { position: fixed; z-index: 49; top: 61px; left: 0; right: 0; display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: baseline; gap: 12px;
+    padding: 8px max(16px, (100% - 1200px) / 2); background: var(--bg); border-bottom: 1px solid var(--line); text-decoration: none; color: var(--ink);
+    transform: translateY(-100%); visibility: hidden; transition: transform .35s var(--ease-out), visibility 0s .35s; }
+  .toc-bar.on { transform: none; visibility: visible; transition: transform .45s var(--ease-out), visibility 0s; }
+  .toc-bar:hover { color: var(--ink); }
+  .toc-bar:focus-visible { outline-offset: -4px; }
+  .toc-bar .n, .toc-bar .m { font: 12px/1.4 var(--mono); color: var(--muted); font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .toc-bar .n { color: var(--accent); }
+  .toc-bar .t { font-size: 14px; line-height: 1.4; font-weight: 500; font-stretch: 88%; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .toc-bar .m::after { content: " ↑"; color: var(--faint); }
+  /* reading progress, filled a section at a time like a ruled ledger line */
+  .toc-bar .p { position: absolute; left: 0; right: 0; bottom: -1px; height: 2px; background: var(--accent); transform-origin: 0 50%; transform: scaleX(0); transition: transform .6s var(--ease-out); }
+}
+@media (max-width: 1099.98px) and (prefers-reduced-motion: reduce) {
+  .toc-bar, .toc-bar.on, .toc-bar .p { transition: none; }
+  .toc-bar { transform: none; }
+}
 @media (prefers-reduced-motion: no-preference) { html:has(.toc) { scroll-behavior: smooth; } }
 .prose { max-width: 70ch; font-size: 18px; padding: 28px 0 40px; border-top: 1px solid var(--ink); }
 .prose h1 { font-size: 40px; margin: 0 0 16px; }
@@ -654,7 +678,7 @@ kbd { font: 500 11px var(--mono); padding: 1px 5px; border-radius: 3px; border: 
     color-scheme: light;
   }
   body { background: #fff; }
-  .site-nav, .demo, .filters, .cta, .footer, .palette, .skip, .back, .share, .hero-top, .toc-mark, .toc-meta, .prose-wait { display: none !important; }
+  .site-nav, .demo, .filters, .cta, .footer, .palette, .skip, .back, .share, .hero-top, .toc-mark, .toc-meta, .toc-bar, .prose-wait { display: none !important; }
   body::after { display: none; }
   *, *::before, *::after { animation: none !important; transition: none !important; }
   .wrap { width: 100%; }
