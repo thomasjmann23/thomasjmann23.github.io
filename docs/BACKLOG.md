@@ -6,6 +6,8 @@ Pick from the top unless yesterday's log suggests something better. Rotate categ
 1. **Content:** each project detail page could show "What I'd do next" or "What it taught me", only from what the repo shows.
 2. **Project showcases:** a similar replay for another project (e.g. the SBA FOIA analyzer), only if its repo supports the steps shown.
 3. **SEO/social:** when the next study lands, check its auto-drawn card (`assets/og/r-<id>.png`) still reads well; if a title is very long, consider a shorter `shortTitle` field for the card.
+4. **Motion:** the role list on work.html could draw a hairline down beside it as you scroll (CSS `animation-timeline: view()`, content readable at rest, static under reduced motion and where unsupported).
+5. **Performance:** weekly Lighthouse run on home and a study (last 12-10); look at what the study page loads before first paint (marked + DOMPurify) and whether it can wait.
 
 ## Questions for Thomas
 - The site now offers a one-page PDF résumé built from the site's data. Happy with it as your public CV, or would you rather it link to a version you maintain?
