@@ -50,7 +50,7 @@ Organic, natural, but cutting edge. The concept is "a credit file, not a startup
 9. **Tell Thomas** in 2–4 lines: what changed, the PR link, the preview link. Use `SendUserMessage` if available.
 
 ## Architecture (keep it this way)
-- Static, plain HTML/CSS/JS, no build step, no framework. CDN libraries only when they clearly earn their place (marked + DOMPurify are loaded only for research articles).
+- Static, plain HTML/CSS/JS, no build step, no framework. Third-party libraries only when they clearly earn their place, and self-hosted: marked + DOMPurify live in `assets/js/vendor/` (pinned versions, licences alongside) and are loaded only for research articles. No CDN requests.
 - Pages: `index.html`, `work.html`, `projects.html`, `project.html?id=…`, `research.html` (`?id=…` for an article). Each page shares the same head/nav/footer markup: change one, change all.
 - **All resume content lives in `content/resume.json`.** `assets/js/site.js` renders every page from it. Never hard-code resume facts in HTML or JS.
 - **Résumé PDF:** `assets/thomas-mann-resume.pdf` is generated from resume.json by `python3 tools/make_resume_pdf.py` (Playwright, site fonts, one A4 page, no phone/address/repo links). Re-run it whenever resume.json changes; `check.py` fails if `tools/resume_pdf.stamp` doesn't match. The download links (`[data-resume]`, work page, home contact, command menu) only show on github.io/localhost, not in the Artifact preview.

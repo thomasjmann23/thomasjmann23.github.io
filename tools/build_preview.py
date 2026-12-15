@@ -16,7 +16,7 @@ ROOT = Path(__file__).resolve().parent.parent
 OUT = ROOT / "preview"
 # index.html itself is not listed: the host serves the main page (home.html) as index.html
 FILES = ["work.html", "projects.html", "project.html", "research.html",
-         "assets/css/style.css", "assets/js/site.js", "assets/favicon.svg",
+         "assets/css/style.css", "assets/js/site.js", "assets/js/vendor/marked-12.0.2.min.js", "assets/js/vendor/purify-3.1.6.min.js", "assets/favicon.svg",
          "assets/fonts/archivo-core.woff2", "assets/fonts/archivo-ext.woff2", "assets/fonts/plex-mono-400-core.woff2", "assets/fonts/plex-mono-400-ext.woff2", "assets/fonts/plex-mono-500-core.woff2", "assets/fonts/plex-mono-500-ext.woff2",
          "content/resume.json", "research/index.json"]
 

@@ -89,8 +89,10 @@
   /* ---------------- Data ---------------- */
   const getJSON = url => fetch(url).then(r => { if (!r.ok) throw new Error(url + ' ' + r.status); return r.json(); });
   // research/index.json is always loaded: the command menu lists research items on every page
-  // An article needs marked + DOMPurify: start fetching them now, alongside the JSON, not after it
-  const MD_LIBS = ['https://cdnjs.cloudflare.com/ajax/libs/marked/12.0.2/marked.min.js', 'https://cdnjs.cloudflare.com/ajax/libs/dompurify/3.1.6/purify.min.js'];
+  // An article needs marked + DOMPurify: start fetching them now, alongside the JSON, not after it.
+  // Self-hosted (assets/js/vendor/, byte-identical to the npm releases): a third-party origin would cost the
+  // article a DNS + TLS handshake before its first byte, and tell another host who is reading what
+  const MD_LIBS = ['assets/js/vendor/marked-12.0.2.min.js', 'assets/js/vendor/purify-3.1.6.min.js'];
   let mdLibs = null;
   const loadMdLibs = () => (mdLibs ||= Promise.all(MD_LIBS.map(loadScript)));
   // research/figures.json (tools/make_figures.py) holds each article image's size, so figures reserve their space
