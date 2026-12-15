@@ -2,6 +2,15 @@
 
 Newest first. One entry per run.
 
+## 2026-12-15 — Studies load their Markdown tools from this site
+- **Category:** performance (backlog #5, weekly Lighthouse run)
+- **Problem:** every study waited on a second origin (DNS + TLS to cdnjs) for marked and DOMPurify before its text could render, broke if cdnjs was down, and told another host which study was being read. Everything else on the site was already same-origin.
+- **What:** marked 12.0.2 and DOMPurify 3.1.6 now live in `assets/js/vendor/`, byte-identical to the npm releases and to what cdnjs served (DOMPurify's trailing source-map comment dropped), licences alongside. `site.js` loads them from there (still started alongside the JSON, still only on study pages); `build_preview.py` copies them; the architecture note in DAILY_INSTRUCTIONS.md now says third-party libraries are self-hosted. No visual change, no claims about Thomas added.
+- **PR:** https://github.com/thomasjmann23/thomasjmann23.github.io/pull/51.
+- **Checks:** tools/check.py all pages at 1440/390, locally and on the live site: ALL CHECKS PASSED. Sanitiser still strips `<script>` and `onerror`; figures render; no console errors; article screenshots reviewed. Lighthouse (mobile, weekly run): home 97/100/100/100 on the plain local server, 100/100/100/100 behind a gzip server; study page behind the same gzip server, two runs each: main 98 and 100, TTI 2.8s/2.7s; after 99 and 100, TTI 2.0s/1.8s; LCP (the title) unchanged within noise. Live time to article text (Playwright, 150ms latency, 1.6 Mbps, 9 loads): 1676ms → 1632ms median; no third-party requests left. Note: python's http.server doesn't gzip, so local timings of text assets overstate their cost; compare behind a gzip server.
+- **Preview:** not republished (optional).
+- **Suggested next:** motion #3 (hairline beside the role list on work.html, scroll-driven), or design polish.
+
 ## 2026-12-14 — Phones keep the current section in view
 - **Category:** interactivity (backlog #3, second half)
 - **Problem:** below 1100px the studies' contents list sits above the text, so the "05 of 11 · 22 min left" line added on 12-11 was only seen at the start; once reading, a phone reader had no idea where they were or how much was left, and no quick way back to the contents.
