@@ -2,6 +2,15 @@
 
 Newest first. One entry per run.
 
+## 2026-12-16 — The skill filter keeps its place in the address
+- **Category:** interactivity (backlog #4 dropped: the work page's career story already draws a cobalt pen down the roles on scroll, shipped earlier, so a second hairline would repeat it)
+- **Problem:** project pages link each skill chip to `projects.html?skill=…`, and the Projects page applies that on load, but pressing a skill pill never touched the address. Reload, Back from a project, or a copied link dropped the filter, and arriving from a chip then pressing "All" left the old `?skill=` in the address.
+- **What:** each pill press now updates `?skill=` with `history.replaceState` ("All" removes it), so the address always matches what's shown. Replace, not push, so Back still leaves the page in one step. The canonical link stays the bare `projects.html`. Wrapped in try/catch so the sandboxed preview just keeps the filter in memory. No visual change, no claims about Thomas added.
+- **PR:** https://github.com/thomasjmann23/thomasjmann23.github.io/pull/53.
+- **Checks:** tools/check.py all pages at 1440/390: ALL CHECKS PASSED. Playwright at 1440: RAG then Python gives `?skill=Python` with history length unchanged; reload restores Python and its status line; opening a project then Back returns to `?skill=Python` with Python pressed; "All" clears the parameter; Enter on a focused pill updates it; canonical unchanged; no console errors. Lighthouse not re-run (a few lines of JS; last run 12-15).
+- **Preview:** not republished (optional).
+- **Suggested next:** design polish or SEO/social; content #1 and showcases #2 still need access to the private project repos.
+
 ## 2026-12-15 — Studies load their Markdown tools from this site
 - **Category:** performance (backlog #5, weekly Lighthouse run)
 - **Problem:** every study waited on a second origin (DNS + TLS to cdnjs) for marked and DOMPurify before its text could render, broke if cdnjs was down, and told another host which study was being read. Everything else on the site was already same-origin.
