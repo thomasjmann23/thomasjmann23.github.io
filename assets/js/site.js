@@ -415,6 +415,12 @@
     bar.addEventListener('click', e => {
       const b = e.target.closest('button'); if (!b) return;
       apply(b.textContent);
+      // Keep the address in step (replace, not push), so reload, Back from a project and shared links keep the filter.
+      try {
+        const u = new URL(location.href);
+        if (b.textContent === 'All') u.searchParams.delete('skill'); else u.searchParams.set('skill', b.textContent);
+        history.replaceState(history.state, '', u);
+      } catch (_) { /* sandboxed preview: filter still works */ }
     });
     if (params.get('skill') && counts[params.get('skill')]) apply(params.get('skill'));
   }
