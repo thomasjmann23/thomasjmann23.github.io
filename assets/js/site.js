@@ -181,6 +181,12 @@
   const SITE = 'https://thomasjmann23.github.io/', PERSON_ID = SITE + '#person';
   const addLd = ld => document.head.append(h('script', { type: 'application/ld+json', text: JSON.stringify({ '@context': 'https://schema.org', ...ld }) }));
   const author = d => ({ '@type': 'Person', '@id': PERSON_ID, name: d.name, url: SITE });
+  // [name, path] pairs as schema.org list items: breadcrumbs on detail pages, the item list on index pages
+  const listItems = pairs => pairs.map(([name, path], i) => ({ '@type': 'ListItem', position: i + 1, name, item: SITE + path }));
+  const crumbs = (...pairs) => addLd({ '@type': 'BreadcrumbList', itemListElement: listItems([['Home', ''], ...pairs]) });
+  const collection = (d, name, path, pairs) => addLd({ '@type': 'CollectionPage', name, url: SITE + path, author: author(d),
+    breadcrumb: { '@type': 'BreadcrumbList', itemListElement: listItems([['Home', ''], [name, path]]) },
+    mainEntity: { '@type': 'ItemList', numberOfItems: pairs.length, itemListElement: listItems(pairs) } });
   // Detail pages share one HTML file, so their title, description, canonical and OG tags are set per item
   // (search engines render JS; link-preview bots that don't still get the page's generic tags)
   function setMeta({ title, description, path, type, noindex }) {
@@ -210,6 +216,7 @@
       email: 'mailto:' + d.contact.email, sameAs: [d.contact.linkedin]
     };
     document.head.append(h('script', { type: 'application/ld+json', text: JSON.stringify(ld) }));
+    addLd({ '@type': 'WebSite', '@id': SITE + '#website', name: d.name, url: SITE, inLanguage: 'en', author: author(d), publisher: author(d) });
   }
 
   // Detail pages share a static stub (p/<id>.html, r/<id>.html, tools/make_share.py) whose og:* tags are in
@@ -347,6 +354,8 @@
       h('ul', { class: 'rungs' }, st.roles.map(r => h('li', { text: r }))),
       h('p', { text: st.text }))));
   function renderWork(d) {
+    addLd({ '@type': 'ProfilePage', name: document.title, url: SITE + 'work.html', mainEntity: author(d),
+      breadcrumb: { '@type': 'BreadcrumbList', itemListElement: listItems([['Home', ''], ['Work', 'work.html']]) } });
     $('[data-render="experience"]').replaceChildren(...d.experience.map((j, i) =>
       h('li', { class: 'job ' + (i ? 'reveal' : 'enter'), style: '--d:3' },
         h('div', {}, h('span', { class: 'when', text: `${j.start} – ${j.end}` }), h('span', { class: 'place', text: j.place })),
@@ -368,6 +377,7 @@
 
   /* ---------------- Projects ---------------- */
   function renderProjects(d) {
+    collection(d, 'Projects', 'projects.html', d.projects.map(p => [p.name, `project.html?id=${encodeURIComponent(p.id)}`]));
     const cards = d.projects.map(projectCard);
     $('[data-render="projects"]').replaceChildren(...cards);
     const priv = d.privateWork.map(p => {
@@ -439,6 +449,7 @@
     const path = `project.html?id=${encodeURIComponent(p.id)}`;
     setMeta({ title: `${p.name} · Thomas Mann`, description: `${p.tagline}. ${p.description}`, path });
     addLd({ '@type': 'CreativeWork', name: p.name, description: p.description, url: SITE + path, keywords: p.skills.join(', '), creator: author(d), image: `${SITE}assets/og/p-${encodeURIComponent(p.id)}.png` });
+    crumbs(['Projects', 'projects.html'], [p.name, path]);
     host.replaceChildren(
       h('header', { class: 'detail-hero' },
         heroTop(h('a', { class: 'back enter', href: 'projects.html' }, arrow('←'), 'All projects'), shareLink('p', p.id)),
@@ -556,6 +567,7 @@
     const item = id && items.find(x => x.id === id);
     if (item) return renderArticle(host, item, d);
     if (id) setMeta({ title: 'Research · Thomas Mann', noindex: true });
+    else collection(d, 'Research', 'research.html', items.map(x => [x.title, `research.html?id=${encodeURIComponent(x.id)}`]));
     host.replaceChildren(
       h('header', { class: 'wrap page-head' },
         h('p', { class: 'label enter', text: 'Research' }),
@@ -588,6 +600,7 @@
     setMeta({ title: `${item.title} · Thomas Mann`, description: item.summary, path, type: 'article' });
     addLd({ '@type': 'Article', headline: item.title, description: item.summary, url: SITE + path, mainEntityOfPage: SITE + path,
       datePublished: item.date, keywords: (item.tags || []).join(', '), author: author(d), image: `${SITE}assets/og/r-${encodeURIComponent(item.id)}.png` });
+    crumbs(['Research', 'research.html'], [item.title, path]);
     host.replaceChildren(h('article', { class: 'wrap' },
       h('header', { class: 'detail-hero' },
         heroTop(h('a', { class: 'back enter', href: 'research.html' }, arrow('←'), 'All research'), shareLink('r', item.id)),

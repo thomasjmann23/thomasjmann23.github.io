@@ -6,7 +6,8 @@ Pick from the top unless yesterday's log suggests something better. Rotate categ
 1. **Content:** each project detail page could show "What I'd do next" or "What it taught me", only from what the repo shows.
 2. **Project showcases:** a similar replay for another project (e.g. the SBA FOIA analyzer), only if its repo supports the steps shown.
 3. **SEO/social:** when the next study lands, check its auto-drawn card (`assets/og/r-<id>.png`) still reads well; if a title is very long, consider a shorter `shortTitle` field for the card.
-4. **Performance:** weekly Lighthouse run on home and a study (last 12-15: home 97–100, study 98–100). Run it behind a gzip server (Pages gzips; `http.server` does not).
+4. **SEO/social:** when a study lands, confirm it appears in the research page's ItemList and gets its breadcrumb (both automatic from index.json; just check the JSON-LD dump).
+5. **Performance:** weekly Lighthouse run on home and a study (last 12-15: home 97–100, study 98–100). Run it behind a gzip server (Pages gzips; `http.server` does not).
 
 ## Questions for Thomas
 - The site now offers a one-page PDF résumé built from the site's data. Happy with it as your public CV, or would you rather it link to a version you maintain?
