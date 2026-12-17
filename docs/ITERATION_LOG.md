@@ -2,6 +2,15 @@
 
 Newest first. One entry per run.
 
+## 2026-12-17 — Search engines see how the site fits together
+- **Category:** SEO/meta/social preview
+- **Problem:** only home (Person), project pages (CreativeWork) and studies (Article) carried structured data. Nothing told a search engine that a study sits under Research, that the Projects and Research pages are lists of those items, or that the career page is Thomas's profile, so results could show bare URLs instead of a "Home › Research › …" trail.
+- **What:** JSON-LD built in `site.js` from resume.json and research/index.json (no hand-written facts): a BreadcrumbList on every project and study page (Home › Projects/Research › item); a CollectionPage with an ItemList of the public projects on projects.html and of the studies on research.html (in page order, each with its URL); a ProfilePage on work.html whose main entity is the existing `#person`; a WebSite entry on home that names the same person as author and publisher. Not-found detail pages get none. No visual change, no claims about Thomas added.
+- **PR:** see the PR for daily/2026-12-17-structured-data.
+- **Checks:** tools/check.py all pages at 1440/390: ALL CHECKS PASSED. Playwright dump of every page's JSON-LD: home Person + WebSite, work ProfilePage, projects CollectionPage (7 items), research CollectionPage (9 items), project and study pages CreativeWork/Article + 3-step breadcrumbs with absolute URLs, `?id=nope` pages none; all parse; no console errors. Lighthouse not re-run (a few lines of JS; last run 12-15).
+- **Preview:** not republished (optional).
+- **Suggested next:** design polish or motion (neither run since 12-13); weekly Lighthouse due 12-22.
+
 ## 2026-12-16 — The skill filter keeps its place in the address
 - **Category:** interactivity (backlog #4 dropped: the work page's career story already draws a cobalt pen down the roles on scroll, shipped earlier, so a second hairline would repeat it)
 - **Problem:** project pages link each skill chip to `projects.html?skill=…`, and the Projects page applies that on load, but pressing a skill pill never touched the address. Reload, Back from a project, or a copied link dropped the filter, and arriving from a chip then pressing "All" left the old `?skill=` in the address.
