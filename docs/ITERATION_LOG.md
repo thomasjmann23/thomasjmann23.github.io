@@ -2,6 +2,15 @@
 
 Newest first. One entry per run.
 
+## 2026-12-18 — Career dates stay beside the role
+- **Category:** design polish
+- **Problem:** on the career page the First Bank of the Lake entry runs well over a screen on desktop (three-step story, seven highlights, chips), but its dates and place sat only at the top of the left column, so after the first scroll the column was empty and the reader lost which job and period they were reading.
+- **What:** one CSS rule: on screens wider than 960px the date/place column of each job is `position: sticky` (top 92px, just under the nav), so it stays beside the role until the next job's ink rule pushes it away, like the header column of a credit file. Single-column layouts (≤960px) and print keep it static. No JS, no motion, no claims about Thomas added.
+- **PR:** see the PR for daily/2026-12-18-sticky-dates.
+- **Checks:** tools/check.py all pages at 1440/390: ALL CHECKS PASSED (work CLS 0.000). Playwright at 1440 light and 1024 dark: the column holds at 92px from mid-entry to the end of the First Bank entry and releases at the next rule; at 390 it stays static; no console errors. Screenshots reviewed. Lighthouse not re-run (one CSS rule; last run 12-15, weekly run due 12-22).
+- **Preview:** not republished (optional).
+- **Suggested next:** motion or accessibility; weekly Lighthouse due 12-22.
+
 ## 2026-12-17 — Search engines see how the site fits together
 - **Category:** SEO/meta/social preview
 - **Problem:** only home (Person), project pages (CreativeWork) and studies (Article) carried structured data. Nothing told a search engine that a study sits under Research, that the Projects and Research pages are lists of those items, or that the career page is Thomas's profile, so results could show bare URLs instead of a "Home › Research › …" trail.
