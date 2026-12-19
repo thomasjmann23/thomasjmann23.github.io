@@ -2,6 +2,15 @@
 
 Newest first. One entry per run.
 
+## 2026-12-19 — A pen runs along each project step
+- **Category:** motion & transitions
+- **Problem:** the career page draws its roles in with a scroll-driven cobalt pen, but the "How it works" steps on project pages, the part a technical reader studies, sat completely still, so the two halves of the site moved differently.
+- **What:** CSS only. Each pipeline step on a project page has its own view timeline: as it scrolls in, a 2px cobalt stroke runs along its top rule and then settles back to the ink hairline, and the step title opens from condensed (80%) to its full width (112%), the same width-axis gesture as the career roles. The range is the step's entry, so a step fully on screen is finished and nothing waits half-drawn at rest; content is never hidden. Under reduced motion, in print and in browsers without scroll timelines, the stroke never shows and titles sit at full width. No claims about Thomas added.
+- **PR:** https://github.com/thomasjmann23/thomasjmann23.github.io/pull/56.
+- **Checks:** tools/check.py all pages at 1440/390: ALL CHECKS PASSED. Playwright on all 7 project pages at 1440 and 390, scrolling top to bottom: layout shift 0 (the width change never rewraps a title), no console errors; computed styles show steps on screen at load finished (stroke gone, titles 112%) and steps below the fold animating as they enter. Screenshots reviewed light and dark. Lighthouse not re-run (a few CSS rules; weekly run due 12-22).
+- **Preview:** not republished (optional).
+- **Suggested next:** performance, backlog #5 (weekly Lighthouse due 12-22), or accessibility.
+
 ## 2026-12-18 — Career dates stay beside the role
 - **Category:** design polish
 - **Problem:** on the career page the First Bank of the Lake entry runs well over a screen on desktop (three-step story, seven highlights, chips), but its dates and place sat only at the top of the left column, so after the first scroll the column was empty and the reader lost which job and period they were reading.
