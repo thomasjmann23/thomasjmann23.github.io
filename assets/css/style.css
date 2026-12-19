@@ -428,6 +428,18 @@ kbd { font: 500 11px var(--mono); padding: 1px 5px; border-radius: 3px; border: 
 .pipeline li::before { content: counter(s, decimal-leading-zero); font: 500 14px var(--mono); color: var(--accent); padding-top: 4px; }
 .pipeline h3 { font-size: 22px; font-stretch: 112%; margin-bottom: 4px; }
 .pipeline p { font-size: 16px; }
+/* As each step scrolls in, a cobalt pen stroke runs along its rule and settles back to ink, and the step title opens
+   from condensed to full width, like the roles on the career page. A step fully on screen is finished, so nothing waits half-drawn at rest. */
+.pipeline li { position: relative; view-timeline: --pstep; }
+.pipeline li::after { content: ""; position: absolute; left: 0; right: 0; top: -1px; height: 2px; background: var(--accent); transform-origin: left; transform: scaleX(0); pointer-events: none; }
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .pipeline li::after { animation: rule-pen linear both; animation-timeline: --pstep; animation-range: entry 0% entry 100%; }
+    .pipeline h3 { animation: step-open linear both; animation-timeline: --pstep; animation-range: entry 0% entry 100%; }
+    @keyframes rule-pen { 0% { transform: scaleX(0); opacity: 1; } 55% { transform: scaleX(1); opacity: 1; } 100% { transform: scaleX(1); opacity: 0; } }
+    @keyframes step-open { from { font-stretch: 80%; } }
+  }
+}
 
 /* Q&A replay (DeepDiligence). Finished state at rest; data-step drives a replay. */
 .replay { margin-top: 72px; border-top: 1px solid var(--ink); padding-top: 28px; }
