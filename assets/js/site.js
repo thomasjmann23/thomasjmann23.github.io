@@ -623,6 +623,7 @@
         img.width = wh[0]; img.height = wh[1];
         img.loading = 'lazy'; img.decoding = 'async';
       }
+      scrollTables(prose);
       const toc = articleToc(prose);
       body.replaceChildren(...(toc ? [toc.nav, prose] : [prose]));
       // the bar sits right after the nav, in reading and tab order, and outside the article's entrance
@@ -737,6 +738,29 @@
      On wide screens it is a sticky rail beside the text and a cobalt marker slides to the section being read
      (aria-current="location"); on narrow screens it is a plain list above the text. A mono line under the label
      gives the length (sections, minutes) and, once reading, the section number and minutes left. */
+  /* Wide tables scroll sideways inside their own box (on phones most do). A box that scrolls must be reachable by
+     keyboard, so while it overflows it is a named region with a tab stop (arrow keys then scroll it); when it fits,
+     it is a plain box and adds no tab stop. The table itself keeps its table semantics. */
+  function scrollTables(prose) {
+    const boxes = [...prose.querySelectorAll('table')].map((table, i) => {
+      const box = h('div', { class: 'table-scroll' });
+      table.before(box); box.append(table);
+      let head = box.previousElementSibling;
+      while (head && !/^H[2-4]$/.test(head.tagName)) head = head.previousElementSibling;
+      box.dataset.name = `Table ${i + 1}${head ? ': ' + head.textContent.trim() : ''}, scrolls sideways`;
+      return box;
+    });
+    if (!boxes.length) return;
+    const fit = box => {
+      const wide = box.scrollWidth > box.clientWidth + 1;
+      if (wide === box.hasAttribute('tabindex')) return;
+      if (wide) { box.tabIndex = 0; box.setAttribute('role', 'region'); box.setAttribute('aria-label', box.dataset.name); }
+      else { box.removeAttribute('tabindex'); box.removeAttribute('role'); box.removeAttribute('aria-label'); }
+    };
+    boxes.forEach(fit);
+    if ('ResizeObserver' in window) { const ro = new ResizeObserver(es => es.forEach(e => fit(e.target))); boxes.forEach(b => ro.observe(b)); }
+  }
+
   function articleToc(prose) {
     const hs = $$('h2', prose);
     if (hs.length < 3) return null;
