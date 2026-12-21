@@ -20,9 +20,11 @@ unicode-range lines in assets/css/style.css to match.
 import subprocess, sys
 from pathlib import Path
 
-CORE = "U+0020-007E,U+00A0,U+00A9,U+00B7,U+00D7,U+00E9,U+2013-2014,U+2018-2019,U+201C-201D,U+2022,U+2026,U+2212"
-EXT = ("U+00A1-00A8,U+00AA-00B6,U+00B8-00D6,U+00D8-00E8,U+00EA-00FF,U+0131,U+0152-0153,"
+CORE = "U+0020-007E,U+00A0,U+00A7,U+00A9,U+00B6,U+00B7,U+00D7,U+00E9,U+2013-2014,U+2018-2019,U+201C-201D,U+2022,U+2026,U+2212"
+EXT = ("U+00A1-00A6,U+00A8,U+00AA-00B5,U+00B8-00D6,U+00D8-00E8,U+00EA-00FF,U+0131,U+0152-0153,"
        "U+02C6,U+02DA,U+02DC,U+201A,U+201E,U+2032-2033,U+2039-203A,U+2044,U+20AC,U+2122,U+2191,U+2193")
+# § and ¶ are in core because the studies cite regulations ("12 CFR § 1002.9"); without
+# them a whole study pulled the 39 KB ext file for two characters.
 # Plex Mono also draws the command menu's "↑↓ move" hint, so the two arrows join its core.
 PLEX_CORE = CORE + ",U+2191,U+2193"
 PLEX_EXT = EXT.replace(",U+2191,U+2193", "")

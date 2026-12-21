@@ -2,6 +2,15 @@
 
 Newest first. One entry per run.
 
+## 2026-12-21 — Studies that cite regulations stop fetching the extended font
+- **Category:** performance (backlog #5, weekly Lighthouse run)
+- **Problem:** the weekly Lighthouse run showed the featured study with the site's longest request chain: it downloaded the 39 KB `archivo-ext.woff2`. A scan of every page's rendered text showed why: it cites regulations (`§1002.9`, 29 times) and uses `¶` twice, and both characters were only in the extended subset. So the whole file loaded for two glyphs, and the `§`s swapped font late.
+- **What:** `§` (U+00A7) and `¶` (U+00B6) move from EXT to CORE in `tools/subset_fonts.py` (Archivo and Plex Mono), fonts regenerated from the pinned Fontsource 5.3.0 packages, and the `unicode-range` lines in style.css changed to match. Each new core file is the old one plus exactly `§¶` (cmaps compared), and Archivo keeps both axes. No visual change, no claims about Thomas added. Tried and dropped: preloading the Plex Mono cores. Fonts settled 0.27 s sooner but the page reveal didn't move (it waits on resume.json by then).
+- **PR:** https://github.com/thomasjmann23/thomasjmann23.github.io/pull/58.
+- **Checks:** tools/check.py all pages at 1440/390: ALL CHECKS PASSED. Featured study at 390px (150 ms latency, 1.6 Mbps, median of 7): last font 1281 ms (was 2810), font bytes 63.5 KB (was 99.6). Other pages +1.8 KB. No page fetches any `-ext` file now, and CDP shows the `§` paragraph renders entirely in Archivo. Lighthouse mobile, live before the change: home/work/projects/project 100 in all four categories, study 99/100/100/100. Behind a local gzip server the study is 96 before and after (the ext font was never on the LCP path).
+- **Preview:** not republished (optional).
+- **Suggested next:** accessibility. Lighthouse flags "label-content-name-mismatch" on the home and projects project cards (`aria-labelledby` names only the title while the card shows more text, WCAG 2.5.3 Label in Name). Check whether the accessible name starts with the visible title and fix it if not.
+
 ## 2026-12-20 — Wide study tables can be scrolled by keyboard
 - **Category:** accessibility
 - **Problem:** an axe-core audit (WCAG 2.2 AA + best practice, every page, 1440/390, light/dark) found one issue: on phones the comparison tables in eight of the nine studies are wider than the screen and scroll sideways, but a keyboard user could not reach them to scroll, so the right-hand columns were out of reach. The tables were also set to `display: block` to make them scroll, which can strip table semantics for screen readers.
