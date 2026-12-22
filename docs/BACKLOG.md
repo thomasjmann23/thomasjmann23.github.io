@@ -7,7 +7,7 @@ Pick from the top unless yesterday's log suggests something better. Rotate categ
 2. **Project showcases:** a similar replay for another project (e.g. the SBA FOIA analyzer), only if its repo supports the steps shown.
 3. **SEO/social:** when the next study lands, check its auto-drawn card (`assets/og/r-<id>.png`) still reads well; if a title is very long, consider a shorter `shortTitle` field for the card.
 4. **SEO/social:** when a study lands, confirm it appears in the research page's ItemList and gets its breadcrumb (both automatic from index.json; just check the JSON-LD dump).
-5. **Accessibility:** Lighthouse "label-content-name-mismatch" on the project cards on home and projects (WCAG 2.5.3). Confirm and fix.
+5. **Accessibility:** axe on home flags 1–3 color-contrast nodes in the lab demo (`.to`, `.verdict` second span, the fyi lane's `.f`). Likely caught mid-fade; re-run after the demo settles and fix any that persist (light and dark).
 6. **Performance:** weekly Lighthouse run on home and a study (last 12-21, live: home 100, study 99; due 12-28). Run it behind a gzip server (Pages gzips; `http.server` does not). When a new study lands, scan its text for characters outside the core font ranges (see `tools/subset_fonts.py`).
 
 ## Questions for Thomas

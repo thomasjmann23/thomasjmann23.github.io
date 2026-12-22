@@ -2,6 +2,15 @@
 
 Newest first. One entry per run.
 
+## 2026-12-22 — Card links are named by the title they show
+- **Category:** accessibility (backlog #5)
+- **Problem:** Lighthouse flagged "label-content-name-mismatch" (WCAG 2.5.3 Label in Name). axe-core 4.10.2 confirmed it on every card at 1440 and 390: 3 on home, 7 on projects and 9 on research. Each card was one big link named only by its title (`aria-labelledby`) while it showed the tagline, steps, summary and chips too. So a voice-control user saying "click" plus the words they saw could miss the link.
+- **What:** the cards now use the "stretched link" pattern. Each card is an `<article>`, the title inside its `h3` is the link, and the link's `::after` covers the whole card, so the full card is still one click target. The link's name is now exactly its visible text. The tagline and summary still describe it (`aria-describedby`), and on research the file number, date and status do too. The cobalt focus ring stays on the card (`:has(.card-link:focus-visible)`) and the title still widens on focus. Headings are no longer inside links, so heading navigation reads cleanly. View-transition morphs are unchanged. No visual change, no claims about Thomas added.
+- **PR:** PR_LINK.
+- **Checks:** tools/check.py all pages at 1440/390: ALL CHECKS PASSED. axe label-content-name-mismatch: 0 on all pages at 1440/390 (was 19 nodes per width). Full axe (WCAG 2.2 AA + best practice) on home/projects/research in light and dark: projects and research 0. Home shows 1–3 color-contrast nodes inside the live lab demo, caught mid-fade, which this change doesn't touch (see backlog). Playwright: clicking a card's summary or a study's date opens the right page; Tab lands on the title link, the card shows the cobalt ring, and Enter opens the project; no console errors. Screenshots reviewed. Lighthouse not re-run (markup only; weekly run due 12-28).
+- **Preview:** not republished (optional).
+- **Suggested next:** accessibility follow-up or design polish. Check whether the home lab's contrast flags are only mid-animation states (axe after the demo settles); fix if any persist.
+
 ## 2026-12-21 — Studies that cite regulations stop fetching the extended font
 - **Category:** performance (backlog #5, weekly Lighthouse run)
 - **Problem:** the weekly Lighthouse run showed the featured study with the site's longest request chain: it downloaded the 39 KB `archivo-ext.woff2`. A scan of every page's rendered text showed why: it cites regulations (`§1002.9`, 29 times) and uses `¶` twice, and both characters were only in the extended subset. So the whole file loaded for two glyphs, and the `§`s swapped font late.

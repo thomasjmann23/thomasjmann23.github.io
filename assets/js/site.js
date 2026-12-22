@@ -245,11 +245,12 @@
 
   /* ---------------- Shared renderers ---------------- */
   function projectCard(p, i) {
-    // The whole card is one link; name it by the title alone and describe it by the tagline and summary,
-    // so screen readers hear "DeepDiligence, link" instead of every word on the card
-    const card = h('a', { class: 'card reveal', href: projectUrl(p.id), 'aria-labelledby': `pn-${p.id}`, 'aria-describedby': `pk-${p.id} pd-${p.id}` },
+    // The title is the link and its ::after stretches over the whole card, so the card is still one
+    // click target but the link's name is exactly its visible text (WCAG 2.5.3 Label in Name);
+    // the tagline and summary describe it, so screen readers hear "DeepDiligence, link" plus a summary
+    const card = h('article', { class: 'card reveal' },
       h('span', { class: 'k', id: `pk-${p.id}`, text: p.tagline }),
-      h('h3', { id: `pn-${p.id}`, text: p.name }),
+      h('h3', {}, h('a', { class: 'card-link', href: projectUrl(p.id), 'aria-describedby': `pk-${p.id} pd-${p.id}`, text: p.name })),
       h('ol', { class: 'flow', 'aria-label': 'How it works' }, p.flow.map((s, j) => h('li', { text: s, style: `--i:${j}` }))),
       h('p', { id: `pd-${p.id}`, text: p.description }),
       h('ul', { class: 'chips', 'aria-label': 'Skills' }, p.skills.map(s => h('li', { class: 'chip', text: s }))),
@@ -578,15 +579,16 @@
         items.length
           // a ledger, newest first: the latest study leads, older ones are ruled rows with a file number
           ? h('ol', { class: 'r-index' }, items.map((x, i) => h('li', { class: i ? 'reveal' : 'lead reveal' },
-              // named by the title, described by file number, date, status and the full summary
+              // the title is the (stretched) link, described by file number, date, status and the full summary
               // (the summary is clamped to 3 lines on phones; the description keeps all of it)
-              h('a', { class: 'card r-card', href: `research.html?id=${encodeURIComponent(x.id)}`, 'aria-labelledby': `rt-${x.id}`, 'aria-describedby': `rm-${x.id} rs-${x.id}` },
+              h('article', { class: 'card r-card' },
                 h('span', { class: 'meta', id: `rm-${x.id}` },
                   h('span', { class: 'no', text: `No. ${String(items.length - i).padStart(2, '0')}` }),
                   x.date ? h('span', { text: x.date }) : null,
                   x.status ? h('span', { class: 'st', text: x.status }) : null),
                 h('div', { class: 'body' },
-                  h('h3', { id: `rt-${x.id}`, text: x.title, style: `view-transition-name: r-${x.id}` }),
+                  h('h3', { style: `view-transition-name: r-${x.id}` },
+                    h('a', { class: 'card-link', href: `research.html?id=${encodeURIComponent(x.id)}`, 'aria-describedby': `rm-${x.id} rs-${x.id}`, text: x.title })),
                   h('p', { id: `rs-${x.id}`, text: x.summary })),
                 h('div', { class: 'side' },
                   x.tags ? h('ul', { class: 'chips' }, x.tags.map(t => h('li', { class: 'chip', text: t }))) : null,
