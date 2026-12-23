@@ -9,7 +9,7 @@ Newest first. One entry per run.
 - **PR:** see the PR for daily/2026-12-23-study-standfirst.
 - **Checks:** tools/check.py all pages at 1440/390: ALL CHECKS PASSED. Playwright over all nine studies at 1440, 1024 and 390, light and dark: summaries 3–4 lines on desktop, 5–7 on phones, no horizontal overflow, no console errors. Screenshots reviewed (study light/dark/1024/phone, projects intro, work). Lighthouse not re-run (a few CSS rules; weekly run due 12-28).
 - **Preview:** not republished (optional).
-- **Suggested next:** accessibility, backlog #4 (re-run axe on the home lab after the demo settles), or motion.
+- **Suggested next:** accessibility, backlog #5 (re-run axe on the home lab after the demo settles), or motion.
 
 ## 2026-12-22 — Card links are named by the title they show
 - **Category:** accessibility (backlog #5)
