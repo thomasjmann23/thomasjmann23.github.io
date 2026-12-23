@@ -112,7 +112,7 @@ a:hover { color: var(--accent); text-decoration-color: currentColor; }
 ::selection { background: var(--accent); color: var(--accent-ink); }
 h1, h2, h3, h4 { margin: 0; font-weight: 600; letter-spacing: -.015em; text-wrap: balance; }
 ul, ol { margin: 0; padding: 0; list-style: none; }
-p { margin: 0; }
+p { margin: 0; text-wrap: pretty; }
 .wrap { width: min(1200px, 100% - 32px); margin-inline: auto; }
 .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 .skip { position: absolute; left: -999px; top: 10px; z-index: 200; background: var(--ink); color: var(--bg); padding: 8px 14px; }
@@ -427,6 +427,8 @@ kbd { font: 500 11px var(--mono); padding: 1px 5px; border-radius: 3px; border: 
 .share:hover { color: var(--accent); text-decoration-color: currentColor; }
 .detail-hero h1 { overflow-wrap: anywhere; font-size: clamp(44px, 8vw, 112px); line-height: .9; font-weight: 750; font-stretch: 122%; letter-spacing: -.045em; }
 .detail-hero .tag { font-size: clamp(24px, 3vw, 38px); line-height: 1.1; }
+/* a study's summary is a paragraph, not a tagline: smaller, a readable measure, a little air under the title, lines of even length */
+.detail-hero .tag.dek { font-size: clamp(20px, 2.1vw, 28px); line-height: 1.22; max-width: 30em; margin-top: 6px; text-wrap: balance; }
 .detail-grid { display: grid; grid-template-columns: minmax(0, 1.4fr) minmax(0, .6fr); gap: 56px; align-items: start; border-top: 1px solid var(--ink); padding-top: 28px; }
 .detail-grid h2 { font: 500 12px var(--mono); letter-spacing: .04em; text-transform: uppercase; color: var(--faint); margin-bottom: 14px; }
 .detail-grid p { color: var(--muted); }
@@ -712,6 +714,7 @@ kbd { font: 500 11px var(--mono); padding: 1px 5px; border-radius: 3px; border: 
   .detail-hero { padding: 0 0 20px; }
   .detail-hero h1 { font-size: 34pt; }
   .detail-hero .tag { font-size: 15pt; }
+  .detail-hero .tag.dek { font-size: 12.5pt; max-width: none; }
   .prose { max-width: none; font-size: 10.5pt; line-height: 1.5; padding-bottom: 0; }
   .prose h2 { font-size: 17pt; margin-top: 22pt; }
   .prose h3 { font-size: 12.5pt; margin-top: 14pt; }

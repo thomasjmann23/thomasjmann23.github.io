@@ -608,7 +608,7 @@
         heroTop(h('a', { class: 'back enter', href: 'research.html' }, arrow('←'), 'All research'), shareLink('r', item.id)),
         h('p', { class: 'note enter', text: [item.date, item.status].filter(Boolean).join(' · ') }),
         h('h1', { class: 'page-title', 'data-morph': 'r', text: item.title, style: `view-transition-name: r-${item.id}` }),
-        item.summary ? h('p', { class: 'tag alt enter', style: '--d:1', text: item.summary }) : null),
+        item.summary ? h('p', { class: 'tag dek alt enter', style: '--d:1', text: item.summary }) : null),
       // aria-busy reserves a screen of height (CSS) so the footer stays below the fold until the body lands.
       // The contents and the prose are created together when it does, so neither moves the other.
       h('div', { class: 'article-body enter', style: '--d:2', 'aria-busy': 'true' }, h('p', { class: 'prose-wait', text: 'Loading…' }))));
