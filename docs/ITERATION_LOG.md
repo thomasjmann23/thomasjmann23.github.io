@@ -2,6 +2,15 @@
 
 Newest first. One entry per run.
 
+## 2026-12-23 — Study summaries read at a comfortable measure
+- **Category:** design polish
+- **Problem:** each study page showed its summary (a 300–360 character paragraph) with the same style as a project's short tagline: 38px condensed cobalt running the full 1200px width, about 110 characters a line, so the first thing a reader met under the title was a wall of display text that ended on a stray "be found." Elsewhere, intro paragraphs could end on a single word ("…for how it / works.").
+- **What:** CSS plus one class. Study summaries get a `dek` class: 20–28px (was 24–38px), at most 30em wide (840px on desktop, about the prose column), lines balanced to even length, 6px more air under the title; print sets it at 12.5pt. Project taglines are unchanged. All paragraphs get `text-wrap: pretty`, so they avoid one-word last lines. Colours unchanged (cobalt on paper 5.8:1, dark 8.0:1, AA even at 20px). No claims about Thomas added.
+- **PR:** see the PR for daily/2026-12-23-study-standfirst.
+- **Checks:** tools/check.py all pages at 1440/390: ALL CHECKS PASSED. Playwright over all nine studies at 1440, 1024 and 390, light and dark: summaries 3–4 lines on desktop, 5–7 on phones, no horizontal overflow, no console errors. Screenshots reviewed (study light/dark/1024/phone, projects intro, work). Lighthouse not re-run (a few CSS rules; weekly run due 12-28).
+- **Preview:** not republished (optional).
+- **Suggested next:** accessibility, backlog #4 (re-run axe on the home lab after the demo settles), or motion.
+
 ## 2026-12-22 — Card links are named by the title they show
 - **Category:** accessibility (backlog #5)
 - **Problem:** Lighthouse flagged "label-content-name-mismatch" (WCAG 2.5.3 Label in Name). axe-core 4.10.2 confirmed it on every card at 1440 and 390: 3 on home, 7 on projects and 9 on research. Each card was one big link named only by its title (`aria-labelledby`) while it showed the tagline, steps, summary and chips too. So a voice-control user saying "click" plus the words they saw could miss the link.
