@@ -2,6 +2,15 @@
 
 Newest first. One entry per run.
 
+## 2026-12-24 — Washed rows keep their small print readable
+- **Category:** accessibility (backlog #5)
+- **Problem:** axe on home had flagged 1–3 colour-contrast nodes in the lab. Sampling axe 40 times over the demo's cycle (light and dark, 1440) showed the `.to`, `.verdict` and fyi `.f` flags were only caught mid-fade (opacity transitions); at rest all three pass. But a real failure showed up once a message was selected or hovered: in dark mode the faint sender line (#8d9097) on the cobalt wash is 4.46:1, just under AA. The same pairing (faint text on `--accent-wash`) also appears on pinned or hovered 8-K alerts and on the lit chunk in the project retrieval replay (light page background: 4.26:1).
+- **What:** one CSS rule: while a row is washed (lane item hovered or selected, alert pinned or hovered, chunk lit) its faint small print uses the muted tone instead (5.4–6.4:1 in both themes). Nothing else changes; no claims about Thomas added.
+- **PR:** https://github.com/thomasjmann23/thomasjmann23.github.io/pull/61.
+- **Checks:** tools/check.py all pages at 1440/390: ALL CHECKS PASSED. axe-core 4.10.2 colour-contrast on home with demo paused, a lane item selected and hovered, and an 8-K alert pinned and hovered, light and dark: 0 (dark selected/hovered lane was 2 nodes). Project replay with a chunk lit, light and dark: 0. Settled home at 3, 9 and 20 s, 1440/390, light/dark: 0. Dark lane crop and home screenshots reviewed. Lighthouse not run (one CSS rule; weekly run due 12-28).
+- **Preview:** not republished (optional).
+- **Suggested next:** motion & transitions or SEO/social; weekly Lighthouse due 12-28.
+
 ## 2026-12-23 — Study summaries read at a comfortable measure
 - **Category:** design polish
 - **Problem:** each study page showed its summary (a 300–360 character paragraph) with the same style as a project's short tagline: 38px condensed cobalt running the full 1200px width, about 110 characters a line, so the first thing a reader met under the title was a wall of display text that ended on a stray "be found." Elsewhere, intro paragraphs could end on a single word ("…for how it / works.").

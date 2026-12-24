@@ -488,6 +488,8 @@ kbd { font: 500 11px var(--mono); padding: 1px 5px; border-radius: 3px; border: 
 .chunks .v { font: 500 12px var(--mono); font-variant-numeric: tabular-nums; }
 .chunks .tx { grid-column: 2 / -1; font-size: 14.5px; line-height: 1.45; color: var(--muted); }
 .chunks li.lit { background: var(--accent-wash); }
+/* faint text on the cobalt wash drops under AA (4.3–4.5:1); lift it to muted while washed */
+.lane button:is(:hover, [aria-pressed="true"]) .f, .alert.pinned .meta, .alert .open-why:hover .meta, .chunks li.lit .src { color: var(--muted); }
 .replay:not([data-step="0"], [data-step="1"]) .hit .bar::after { background: var(--accent); }
 .replay:not([data-step="0"], [data-step="1"]) .miss :is(.tx, .v) { color: var(--faint); }
 .replay:not([data-step="0"], [data-step="1"]) .miss .bar::after { background: var(--faint); }
