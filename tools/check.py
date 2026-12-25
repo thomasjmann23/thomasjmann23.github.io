@@ -42,6 +42,7 @@ def pages():
         "project": (f"project.html?id={first}", ".pipeline li"),
         "research": ("research.html", ".r-index .r-card"),
         **article,
+        "notfound": ("404.html", ".lost-links a"),
     }
 
 

@@ -103,7 +103,7 @@
     .then(([d, research]) => {
       d.research = (research && research.items) || [];
       fillCommon(d);
-      ({ index: renderHome, work: renderWork, projects: renderProjects, project: renderProject, research: renderResearch }[page] || (() => {}))(d);
+      ({ index: renderHome, work: renderWork, projects: renderProjects, project: renderProject, research: renderResearch, notfound: renderNotFound }[page] || (() => {}))(d);
       splitTitles();
       setupPalette(d);
       if (page === 'index') personSchema(d);
@@ -435,6 +435,42 @@
     });
     if (params.get('skill') && counts[params.get('skill')]) apply(params.get('skill'));
   }
+
+  /* ---------------- Not found (404.html) ----------------
+     GitHub Pages serves 404.html for any missing path. The page shows the
+     address that was asked for, offers the closest project or study when the
+     address names one (an old /projects/<id> link, a typo'd id), and its
+     search button opens the command menu already filtered by those words. */
+  function renderNotFound(d) {
+    let path = location.pathname + location.search;
+    try { path = decodeURIComponent(path); } catch (e) {}
+    $('.lost-path').textContent = path.length > 64 ? path.slice(0, 63) + '…' : path;
+    const words = path.toLowerCase().replace(/\.html?\b/g, ' ').split(/[^a-z0-9]+/)
+      .filter(w => w.length > 2 && !/^(www|index|project|projects|research|work|page|id)$/.test(w));
+    const items = [...d.projects.map(p => [p.id, p.name, projectUrl(p.id)]),
+      ...d.research.map(r => [r.id, r.title, `research.html?id=${encodeURIComponent(r.id)}`])];
+    // best match: the item whose id shares the most words with the address
+    const score = id => words.filter(w => id.split('-').some(k => k === w || (w.length > 3 && k.startsWith(w)))).length;
+    const best = words.length ? items.map(it => [score(it[0]), it]).sort((a, b) => b[0] - a[0])[0] : null;
+    if (best && best[0] > 0) {
+      const g = $('.lost-guess');
+      g.replaceChildren('Did you mean ', h('a', { href: best[1][2], text: best[1][1] }), '?');
+      g.hidden = false;
+    }
+    // prefill the search only with words the site actually contains, so it never opens on "no matches"
+    const hay = items.map(it => it[0] + ' ' + it[1]).join(' ').toLowerCase();
+    const q = words.filter(w => hay.includes(w)).slice(0, 3).join(' ');
+    if (q) { const b = $('.lost-find'); b.dataset.q = q; b.textContent = `Search for “${q}”`; }
+  }
+  // 404.html sets <base href="/"> so it works at any depth; a "#" link there would then load the home page,
+  // so in-page links (the skip link) move focus here instead
+  if ($('base')) document.addEventListener('click', e => {
+    const a = e.target.closest('a[href^="#"]'), t = a && document.getElementById(a.getAttribute('href').slice(1));
+    if (!t) return;
+    e.preventDefault();
+    if (!t.hasAttribute('tabindex')) t.setAttribute('tabindex', '-1');
+    t.focus(); t.scrollIntoView({ block: 'start' });
+  });
 
   /* ---------------- Project detail ---------------- */
   function renderProject(d) {
@@ -892,12 +928,14 @@
     };
     const filter = () => {
       const q = input.value.trim().toLowerCase();
-      shown = !q ? cmds : cmds.filter(c => (c.t + ' ' + c.s + ' ' + (c.k || '')).toLowerCase().includes(q));
+      // every word must appear somewhere, in any order ("filing sec" still finds the SEC filing analyzer)
+      const qs = q.split(/\s+/).filter(Boolean);
+      shown = !qs.length ? cmds : cmds.filter(c => { const t = (c.t + ' ' + c.s + ' ' + (c.k || '')).toLowerCase(); return qs.every(w => t.includes(w)); });
       sel = 0; draw();
     };
     // A command that moves focus itself (the lab tabs) keeps it: don't hand it back to the opener.
     const runCmd = c => { if (c.owns) opener = null; dlg.close(); c.run(); };
-    const open = () => { if (dlg.open) return; opener = document.activeElement; input.value = ''; status.textContent = ''; filter(); dlg.showModal(); input.focus(); };
+    const open = (q = '') => { if (dlg.open) return; opener = document.activeElement; input.value = q; status.textContent = ''; filter(); dlg.showModal(); input.focus(); };
     // Hand focus back to whatever opened the menu (unless a command navigated away).
     dlg.addEventListener('close', () => { clearTimeout(announce); if (opener && opener.isConnected && document.activeElement !== opener) opener.focus({ preventScroll: true }); opener = null; });
     input.addEventListener('input', filter);
@@ -910,7 +948,7 @@
       else if (e.key === 'Enter' && shown[sel]) { e.preventDefault(); runCmd(shown[sel]); }
     });
     dlg.addEventListener('click', e => { if (e.target === dlg) dlg.close(); });
-    $$('.palette-open').forEach(b => b.addEventListener('click', open));
+    $$('.palette-open').forEach(b => b.addEventListener('click', () => open(b.dataset.q)));
     document.addEventListener('keydown', e => {
       const typing = /input|textarea|select/i.test(document.activeElement?.tagName || '');
       if ((e.key === 'k' && (e.metaKey || e.ctrlKey)) || (e.key === '/' && !typing)) { e.preventDefault(); dlg.open ? dlg.close() : open(); }
