@@ -2,6 +2,15 @@
 
 Newest first. One entry per run.
 
+## 2026-12-25 — A wrong address lands on a page that helps
+- **Category:** interactivity (with SEO hygiene)
+- **Problem:** the site had no `404.html`, so any mistyped or outdated link (an old `/projects/...` path, a share link with a typo) fell through to GitHub's generic grey 404: no nav, no theme, no way back, and nothing that looked like Thomas's site.
+- **What:** a new `404.html` (GitHub Pages serves it for every missing path, at any depth). It shares the site's nav, footer, theme and command menu, and sets `<base href="/">` so styles, fonts, resume.json and links resolve from the root wherever it's served; it is `noindex`, with no canonical. The page reads like a file search that came back empty: "Nothing on file.", a mono record (Requested: the path asked for; Result: NO RECORD), then the four sections as a ruled list whose titles widen on hover/focus. `renderNotFound()` in site.js offers "Did you mean …?" when the address shares words with a project or study id, and the search button opens the command menu already filtered by those words (only words the site contains, so it never opens on "no matches"). Command menu search now matches every word in any order instead of the exact phrase. Because of `<base>`, in-page `#` links (the skip link) are kept on the page by a small handler. `check.py` now also checks the 404 page. No claims about Thomas added.
+- **PR:** see the PR for daily/2026-12-25-not-found.
+- **Checks:** tools/check.py all pages (now incl. 404) at 1440/390: ALL CHECKS PASSED. Playwright with a server that falls back to 404.html like Pages: `/projects/sec-filing/old-link.html` renders in light and dark at 1440 and 390 with no console errors or overflow, suggests SEC Filing Analyzer, the search opens with "sec filing" (3 results), the skip link focuses main without leaving the page, and list links navigate; `/zzqq` shows no guess and a plain "Search the site"; `/r/ai-forged` suggests the matching study. Screenshots reviewed. Lighthouse on 404.html (local, no gzip): performance 95, accessibility 100, best practices 100, SEO 63 (expected: the page is noindex on purpose).
+- **Preview:** not republished (optional; the preview has no 404 route).
+- **Suggested next:** weekly Lighthouse on home and a study (due 12-28), or motion & transitions.
+
 ## 2026-12-24 — Washed rows keep their small print readable
 - **Category:** accessibility (backlog #5)
 - **Problem:** axe on home had flagged 1–3 colour-contrast nodes in the lab. Sampling axe 40 times over the demo's cycle (light and dark, 1440) showed the `.to`, `.verdict` and fyi `.f` flags were only caught mid-fade (opacity transitions); at rest all three pass. But a real failure showed up once a message was selected or hovered: in dark mode the faint sender line (#8d9097) on the cobalt wash is 4.46:1, just under AA. The same pairing (faint text on `--accent-wash`) also appears on pinned or hovered 8-K alerts and on the lit chunk in the project retrieval replay (light page background: 4.26:1).
