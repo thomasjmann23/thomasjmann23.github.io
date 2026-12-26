@@ -2,6 +2,15 @@
 
 Newest first. One entry per run.
 
+## 2026-12-26 — Pages slide the way you're going
+- **Category:** motion & transitions
+- **Problem:** every page change slid the same way (old page out to the left, new page in from the right), whether the reader went forward, clicked up from a project to the list, or pressed Back. Going back looked like going forward, so the transitions carried no sense of place.
+- **What:** the site now has a spatial model: pages sit left to right in nav order (Home, Work, Projects, Research), each project or study page just right of its list. On `pagereveal`, `site.js` adds a `back` view-transition type when the reader moves left, goes up a level, or traverses back through history (Navigation API entry indexes); `style.css` mirrors the root slide for that type (old page leaves to the right, new page arrives from the left). Forward moves are unchanged, the card ⇄ detail morph is untouched, and unknown pages (404) keep the default. Reduced motion still turns all transitions off; browsers without types fall back to the forward slide. No claims about Thomas added.
+- **PR:** https://github.com/thomasjmann23/thomasjmann23.github.io/pull/63.
+- **Checks:** tools/check.py all pages at 1440/390: ALL CHECKS PASSED. Playwright reading the active types and the running root animation on each navigation: home→projects and projects→project forward (`vt-in`); project→projects, projects→work and history Back get `back` (`vt-in-back`); history Forward is forward again; no console errors. Mid-transition screenshot (research→work) reviewed. Lighthouse not run (a few lines of JS/CSS; weekly run due 12-28).
+- **Preview:** not republished (optional).
+- **Suggested next:** performance, backlog #5 (weekly Lighthouse due 12-28), or content (backlog #1).
+
 ## 2026-12-25 — A wrong address lands on a page that helps
 - **Category:** interactivity (with SEO hygiene)
 - **Problem:** the site had no `404.html`, so any mistyped or outdated link (an old `/projects/...` path, a share link with a typo) fell through to GitHub's generic grey 404: no nav, no theme, no way back, and nothing that looked like Thomas's site.

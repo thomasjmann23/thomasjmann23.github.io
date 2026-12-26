@@ -54,8 +54,29 @@
     vt.finished.finally(() => els.forEach(el => { if (el) el.style.viewTransitionName = ''; }));
   }
   addEventListener('pageswap', e => morph(e.viewTransition, e.activation && e.activation.entry && e.activation.entry.url));
+  /* Direction: the pages sit left to right in nav order (Home, Work, Projects,
+     Research), each detail page just right of its list. Going left or up a level,
+     or back through history, adds the 'back' type so the page slides the other way. */
+  const COLS = ['index', 'work', 'projects', 'research'];
+  function place(u) {
+    const x = urlOf(u);
+    if (!x) return null;
+    const name = (x.pathname.split('/').pop() || 'index.html').replace(/\.html$/, '');
+    if (name === 'project') return [2, 1];
+    const col = COLS.indexOf(name);
+    if (col < 0) return null;
+    return [col, name === 'research' && x.searchParams.get('id') ? 1 : 0];
+  }
+  function isBack(act) {
+    if (!act || !act.from || !act.entry) return false;
+    if (act.navigationType === 'traverse') return act.entry.index < act.from.index;
+    const a = place(act.from.url), b = place(act.entry.url);
+    if (!a || !b) return false;
+    return b[0] < a[0] || (b[0] === a[0] && b[1] < a[1]);
+  }
   addEventListener('pagereveal', e => {
     const act = window.navigation && navigation.activation;
+    if (e.viewTransition && isBack(act)) { try { e.viewTransition.types.add('back'); } catch (err) { /* older engines: forward slide */ } }
     morph(e.viewTransition, act && act.from && act.from.url);
   });
 

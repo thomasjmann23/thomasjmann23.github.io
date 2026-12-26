@@ -70,6 +70,11 @@ html:active-view-transition-type(page)::view-transition-new(root) { animation: v
 ::view-transition-new(page-title) { animation: vt-title-in .7s var(--ease-out) both; }
 @keyframes vt-out { to { opacity: 0; transform: translateX(-24px); } }
 @keyframes vt-in { from { opacity: 0; transform: translateX(32px); } }
+/* Going back (left in nav order, up from a detail page, or history back): the same slide, mirrored */
+html:active-view-transition-type(back)::view-transition-old(root) { animation-name: vt-out-back; }
+html:active-view-transition-type(back)::view-transition-new(root) { animation-name: vt-in-back; }
+@keyframes vt-out-back { to { opacity: 0; transform: translateX(24px); } }
+@keyframes vt-in-back { from { opacity: 0; transform: translateX(-32px); } }
 @keyframes vt-title-out { to { opacity: 0; font-stretch: 62%; } }
 @keyframes vt-title-in { from { opacity: 0; } }
 /* Card ⇄ detail: the clicked card is pulled from the file into the detail header.
