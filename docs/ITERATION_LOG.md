@@ -2,6 +2,15 @@
 
 Newest first. One entry per run.
 
+## 2026-12-27 — Every claimed skill leads to its evidence
+- **Category:** interactivity (content & story angle)
+- **Problem:** on the career page the skills were plain text: each job's skill chips and the Education & skills list made claims ("FAISS", "LLM integration") with no way to see where they were used. Project pages already linked their Stack chips to the projects list filtered by that skill, so the evidence existed but the career page never pointed to it.
+- **What:** `site.js` gets a shared `skillCounts()` (projects + private work, the same count the projects filter uses) and `skillHref()`. On the career page, a job's skill chip that at least one project uses is now a link to `projects.html?skill=…`; in Education & skills, each such skill links there with a small mono count beside it, like a footnote reference ("FAISS 2"; screen readers hear "FAISS 2 projects"). Skills no project shows (AI governance, Credit underwriting, Docker, …) stay plain text, so nothing links to an empty filter. Linked chips now sit flush with plain ones (`.chips > li:has(> a.chip)` is a flex box), which also tidies the project page's Stack row; linked chips get a currentColor border on hover. Gave the weekly Lighthouse run first (due 12-28): live home, work, projects, research and the featured study all 100/100/100/100, so no performance change was needed. No claims about Thomas added.
+- **PR:** https://github.com/thomasjmann23/thomasjmann23.github.io/pull/64.
+- **Checks:** tools/check.py all pages at 1440/390: ALL CHECKS PASSED. Playwright on work at 1440/390, light/dark: 22 skill links, 17 plain skills, every link lands on the projects page with that filter applied (Enter on a focused link works; Python shows "11 of 11 projects"), no console errors; axe-core 4.10.2 (WCAG 2.2 AA + best practice): 0 violations in all four. Accessible names checked ("Python 11 projects"). Chip rows measured: all chips in a job and on a project page share top and height. Skills list screenshots (hover, phone dark) and job chips reviewed. Lighthouse live: see above.
+- **Preview:** not republished (optional).
+- **Suggested next:** SEO/social or design polish. Project repos can't be read from these runs (session is scoped to the site repo), so backlog #1–#2 stay blocked until that changes.
+
 ## 2026-12-26 — Pages slide the way you're going
 - **Category:** motion & transitions
 - **Problem:** every page change slid the same way (old page out to the left, new page in from the right), whether the reader went forward, clicked up from a project to the list, or pressed Back. Going back looked like going forward, so the transitions carried no sense of place.
