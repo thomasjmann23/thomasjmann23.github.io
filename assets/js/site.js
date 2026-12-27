@@ -375,7 +375,16 @@
       h('span', { class: 'n', text: `${String(i + 1).padStart(2, '0')} · ${st.step}` }),
       h('ul', { class: 'rungs' }, st.roles.map(r => h('li', { text: r }))),
       h('p', { text: st.text }))));
+  // A skill on the career page links to the projects that show it (same filter as the project pages'
+  // Stack chips), so every claimed skill leads to its evidence. Skills no project uses stay plain text.
+  const skillCounts = d => {
+    const c = {};
+    [...d.projects, ...d.privateWork].forEach(p => p.skills.forEach(s => { c[s] = (c[s] || 0) + 1; }));
+    return c;
+  };
+  const skillHref = s => `projects.html?skill=${encodeURIComponent(s)}`;
   function renderWork(d) {
+    const counts = skillCounts(d);
     addLd({ '@type': 'ProfilePage', name: document.title, url: SITE + 'work.html', mainEntity: author(d),
       breadcrumb: { '@type': 'BreadcrumbList', itemListElement: listItems([['Home', ''], ['Work', 'work.html']]) } });
     $('[data-render="experience"]').replaceChildren(...d.experience.map((j, i) =>
@@ -387,13 +396,18 @@
           j.story ? careerStory(j) : null,
           h('ul', { class: 'hl' }, j.highlights.map(x => h('li', { text: x }))),
           j.award ? h('span', { class: 'award', text: '★ ' + j.award }) : null,
-          h('ul', { class: 'chips', 'aria-label': 'Skills' }, j.skills.map(s => h('li', { class: 'chip', text: s })))))));
+          h('ul', { class: 'chips', 'aria-label': 'Skills' }, j.skills.map(s => counts[s]
+            ? h('li', {}, h('a', { class: 'chip', href: skillHref(s), text: s }))
+            : h('li', { class: 'chip', text: s })))))));
     $('[data-render="education"]').replaceChildren(...d.education.map(e =>
       h('div', { class: 'edu reveal' },
         h('span', { class: 'when', text: `${e.start} – ${e.end} · ${e.place}` }),
         h('h3', { text: e.school }), h('p', { text: e.degree }), h('p', { text: e.detail }))));
     $('[data-render="skills"]').replaceChildren(...Object.entries(d.skills).map(([g, list]) =>
-      h('div', {}, h('h3', { text: g }), h('div', { class: 'chips' }, list.map(s => h('span', { text: s }))))));
+      h('div', {}, h('h3', { text: g }), h('ul', { class: 'chips' }, list.map(s => h('li', {}, counts[s]
+        ? h('a', { href: skillHref(s) }, s, ' ', h('span', { class: 'n' }, String(counts[s]),
+            h('span', { class: 'sr-only', text: counts[s] === 1 ? ' project' : ' projects' })))
+        : s))))));
     $('[data-render="extras"]').replaceChildren(...d.extras.map(x => h('li', { text: '♞ ' + x })));
   }
 
@@ -410,8 +424,7 @@
     });
     $('[data-render="private"]').replaceChildren(...priv);
 
-    const all = [...cards, ...priv], counts = {};
-    [...d.projects, ...d.privateWork].forEach(p => p.skills.forEach(s => { counts[s] = (counts[s] || 0) + 1; }));
+    const all = [...cards, ...priv], counts = skillCounts(d);
     const skills = Object.keys(counts).sort((a, b) => counts[b] - counts[a] || a.localeCompare(b));
     const btns = ['All', ...skills].map(s => h('button', { class: 'pill', type: 'button', 'aria-pressed': String(s === 'All'), text: s }));
     const bar = $('[data-render="filters"]'), status = $('.filter-status');
@@ -521,7 +534,7 @@
           h('section', { class: 'enter', style: '--d:3', 'aria-labelledby': 'why' }, h('h2', { id: 'why', text: 'The problem' }), h('p', { text: p.problem })),
           h('section', { class: 'enter', style: '--d:4', 'aria-labelledby': 'what' }, h('h2', { id: 'what', text: 'Summary' }), h('p', { text: p.description })),
           h('section', { class: 'enter', style: '--d:5', 'aria-labelledby': 'stack' }, h('h2', { id: 'stack', text: 'Stack' }),
-            h('ul', { class: 'chips' }, p.skills.map(s => h('li', {}, h('a', { class: 'chip', href: `projects.html?skill=${encodeURIComponent(s)}`, text: s })))),
+            h('ul', { class: 'chips' }, p.skills.map(s => h('li', {}, h('a', { class: 'chip', href: skillHref(s), text: s })))),
             p.demo ? h('p', { style: 'margin-top:16px' }, h('a', { href: p.demo, rel: 'noopener' }, 'Open the live app ', arrow('↗'))) : null,
             p.repoPublic && p.repo ? h('p', { style: 'margin-top:8px' }, h('a', { href: p.repo, rel: 'noopener' }, 'Source on GitHub ', arrow('↗'))) : null))),
       p.replay ? replay(p.replay) : null,
