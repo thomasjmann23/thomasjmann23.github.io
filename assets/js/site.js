@@ -643,7 +643,11 @@
       h('header', { class: 'wrap page-head' },
         h('p', { class: 'label enter', text: 'Research' }),
         h('h1', { class: 'page-title enter', style: '--d:1' }, 'Notes from ', h('span', { class: 'alt', text: 'the frontier.' })),
-        h('p', { class: 'enter', style: '--d:2', text: 'Longer investigations into AI in banking and credit, AI governance, and how people adopt (and misuse) AI tools.' })),
+        h('p', { class: 'enter', style: '--d:2', text: 'Longer investigations into AI in banking and credit, AI governance, and how people adopt (and misuse) AI tools.' }),
+        // the Atom feed (tools/make_feed.py) for readers who follow new studies
+        items.length ? h('p', { class: 'feed-line enter', style: '--d:3' },
+          h('a', { href: 'feed.xml', type: 'application/atom+xml' }, 'Atom feed'),
+          h('span', { text: 'New studies, in your reader' })) : null),
       h('section', { class: 'wrap', 'aria-labelledby': 'studies-h' },
         h('h2', { class: 'sr-only', id: 'studies-h', text: 'Studies' }),
         items.length

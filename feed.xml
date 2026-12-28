@@ -1,0 +1,129 @@
+<?xml version="1.0" encoding="utf-8"?>
+<feed xmlns="http://www.w3.org/2005/Atom" xml:lang="en">
+  <id>https://thomasjmann23.github.io/research.html</id>
+  <title>Thomas Mann · Research</title>
+  <subtitle>Longer investigations into AI in banking and credit, AI governance, and how people adopt (and misuse) AI tools.</subtitle>
+  <link rel="alternate" type="text/html" href="https://thomasjmann23.github.io/research.html"/>
+  <link rel="self" type="application/atom+xml" href="https://thomasjmann23.github.io/feed.xml"/>
+  <icon>https://thomasjmann23.github.io/assets/favicon.svg</icon>
+  <updated>2026-12-01T00:00:00Z</updated>
+  <author><name>Thomas Jefferies Mann</name><uri>https://thomasjmann23.github.io/</uri></author>
+  <entry>
+    <id>https://thomasjmann23.github.io/research.html?id=explaining-ml-credit-decisions-fair-lending-rollback</id>
+    <title>Explaining ML credit decisions after the federal fair-lending rollback</title>
+    <link rel="alternate" type="text/html" href="https://thomasjmann23.github.io/research.html?id=explaining-ml-credit-decisions-fair-lending-rollback"/>
+    <published>2026-12-01T00:00:00Z</published>
+    <updated>2026-12-01T00:00:00Z</updated>
+    <summary>What lenders must still do to explain and test machine-learning credit models now that federal regulators have dropped disparate impact. The adverse-action reason rules did not change, several states moved the other way, and the research shows explanation tools vary in accuracy while less discriminatory alternatives are usually there to be found.</summary>
+    <category term="AI in lending"/>
+    <category term="Fair lending"/>
+    <category term="Explainability"/>
+    <category term="Adverse action"/>
+    <category term="Regulation"/>
+    <category term="Small business"/>
+  </entry>
+  <entry>
+    <id>https://thomasjmann23.github.io/research.html?id=cash-flow-underwriting-small-business</id>
+    <title>Cash-flow underwriting for small business: the evidence, the vendors and the data-access gap</title>
+    <link rel="alternate" type="text/html" href="https://thomasjmann23.github.io/research.html?id=cash-flow-underwriting-small-business"/>
+    <published>2026-11-28T00:00:00Z</published>
+    <updated>2026-11-28T00:00:00Z</updated>
+    <summary>What public research, vendors and regulators say about underwriting small-business loans from bank-account data. Independent studies find modest gains concentrated in young, low-score firms; vendor claims are far larger and unverified; and business accounts have no federal data-access right.</summary>
+    <category term="AI in lending"/>
+    <category term="Cash-flow underwriting"/>
+    <category term="Open banking"/>
+    <category term="SBA"/>
+    <category term="Small business"/>
+    <category term="Fair lending"/>
+  </entry>
+  <entry>
+    <id>https://thomasjmann23.github.io/research.html?id=ai-forged-documents-small-business-lending</id>
+    <title>AI-forged documents in small-business lending: how big the problem is and what still works</title>
+    <link rel="alternate" type="text/html" href="https://thomasjmann23.github.io/research.html?id=ai-forged-documents-small-business-lending"/>
+    <published>2026-11-25T00:00:00Z</published>
+    <updated>2026-11-25T00:00:00Z</updated>
+    <summary>What regulators, auditors, researchers and detection vendors have published on AI-assisted forgery of bank statements, tax returns and identity documents in small-business and SBA lending. Every prevalence figure is a vendor's own, human reviewers caught little in the one controlled test, and source data such as IRS transcripts remains the strongest control.</summary>
+    <category term="AI in lending"/>
+    <category term="Document fraud"/>
+    <category term="SBA"/>
+    <category term="Small business"/>
+    <category term="Verification"/>
+  </entry>
+  <entry>
+    <id>https://thomasjmann23.github.io/research.html?id=small-business-borrower-information-ai</id>
+    <title>What AI tells small-business borrowers: loan information, pricing and fair lending</title>
+    <link rel="alternate" type="text/html" href="https://thomasjmann23.github.io/research.html?id=small-business-borrower-information-ai"/>
+    <published>2026-11-22T00:00:00Z</published>
+    <updated>2026-11-22T00:00:00Z</updated>
+    <summary>How chatbots, marketplaces, accounting platforms and lenders' own assistants change what small-business owners can learn about loan options, prices and eligibility, and why fair-lending and disclosure rules reach only some of them. Usage figures and product claims are mostly self-reported, and the public data that could measure outcomes is being cut back.</summary>
+    <category term="AI in lending"/>
+    <category term="Small business"/>
+    <category term="Fair lending"/>
+    <category term="Disclosure"/>
+    <category term="Regulation"/>
+  </entry>
+  <entry>
+    <id>https://thomasjmann23.github.io/research.html?id=ai-in-sba-lending</id>
+    <title>AI in SBA lending: where it is used, what the rules say, and the risks</title>
+    <link rel="alternate" type="text/html" href="https://thomasjmann23.github.io/research.html?id=ai-in-sba-lending"/>
+    <published>2026-11-19T00:00:00Z</published>
+    <updated>2026-11-19T00:00:00Z</updated>
+    <summary>Where lenders, vendors and the SBA itself use AI across the 7(a) and 504 process, from intake to servicing, and how SOP 50 10 8.1, the LSP rules and the guaranty already constrain it. The public deployments cluster in loans of $350,000 or less, and every performance figure is the lender's or vendor's own.</summary>
+    <category term="AI in lending"/>
+    <category term="SBA"/>
+    <category term="Small business"/>
+    <category term="Regulation"/>
+    <category term="Fair lending"/>
+  </entry>
+  <entry>
+    <id>https://thomasjmann23.github.io/research.html?id=td-credit-assist-ai-copilots</id>
+    <title>TD Credit Assist and the rise of AI copilots for credit analysts</title>
+    <link rel="alternate" type="text/html" href="https://thomasjmann23.github.io/research.html?id=td-credit-assist-ai-copilots"/>
+    <published>2026-11-16T00:00:00Z</published>
+    <updated>2026-11-16T00:00:00Z</updated>
+    <summary>What TD Bank U.S. has disclosed about Credit Assist, its October 2026 multi-agent tool that drafts commercial credit memos, how it compares with DBS and vendor copilots, and the governance banks put around such tools. Every performance figure is TD's own, from pre-launch testing, and US model risk guidance leaves these tools out of scope.</summary>
+    <category term="AI in lending"/>
+    <category term="Credit memos"/>
+    <category term="Agentic AI"/>
+    <category term="Banks"/>
+    <category term="Model risk"/>
+  </entry>
+  <entry>
+    <id>https://thomasjmann23.github.io/research.html?id=ai-first-banks-small-business-lending</id>
+    <title>AI-first banks in small-business lending: Live Oak, Huntington and Casca</title>
+    <link rel="alternate" type="text/html" href="https://thomasjmann23.github.io/research.html?id=ai-first-banks-small-business-lending"/>
+    <published>2026-11-13T00:00:00Z</published>
+    <updated>2026-11-13T00:00:00Z</updated>
+    <summary>What Live Oak, Huntington and other US banks have publicly launched to put AI into small-business and SBA lending, and what they report. The Huntington–Casca link is confirmed but unexplained in public, Live Oak's Casca rollout is still a pilot, and no bank has yet published a measured result.</summary>
+    <category term="AI in lending"/>
+    <category term="SBA"/>
+    <category term="Small business"/>
+    <category term="Banks"/>
+    <category term="Model risk"/>
+  </entry>
+  <entry>
+    <id>https://thomasjmann23.github.io/research.html?id=lumos-small-business-credit-scoring</id>
+    <title>Lumos and alternative credit scoring for small business</title>
+    <link rel="alternate" type="text/html" href="https://thomasjmann23.github.io/research.html?id=lumos-small-business-credit-scoring"/>
+    <published>2026-11-10T00:00:00Z</published>
+    <updated>2026-11-10T00:00:00Z</updated>
+    <summary>What Lumos (Lumos Data) is, how its expected-loss score is built and what it does not disclose, set against bureau scores, cash-flow scoring and FICO SBSS, which the SBA stopped using for 7(a) Small Loans in March 2026. Independent studies show real but modest gains from alternative data, concentrated in thin-file borrowers.</summary>
+    <category term="Credit scoring"/>
+    <category term="Small business"/>
+    <category term="SBA"/>
+    <category term="Alternative data"/>
+  </entry>
+  <entry>
+    <id>https://thomasjmann23.github.io/research.html?id=ocr-spreading-vs-llm-extraction</id>
+    <title>OCR spreading tools vs LLMs for financial statement extraction</title>
+    <link rel="alternate" type="text/html" href="https://thomasjmann23.github.io/research.html?id=ocr-spreading-vs-llm-extraction"/>
+    <published>2026-11-10T00:00:00Z</published>
+    <updated>2026-11-10T00:00:00Z</updated>
+    <summary>Compares dedicated auto-spreading tools with general LLM extraction on accuracy, failure modes, auditability, cost and validation, using public benchmarks, vendor materials and US guidance. The best LLMs now read financial pages as well as good OCR, but their errors are silent, so the controls around the extractor matter more than the engine.</summary>
+    <category term="Credit"/>
+    <category term="Spreading"/>
+    <category term="LLMs"/>
+    <category term="OCR"/>
+    <category term="Model risk"/>
+  </entry>
+</feed>

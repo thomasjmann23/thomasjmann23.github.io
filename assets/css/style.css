@@ -152,6 +152,9 @@ kbd { font: 500 11px var(--mono); padding: 1px 5px; border-radius: 3px; border: 
 .page-head { padding: 88px 0 48px; display: grid; gap: 20px; }
 .page-head > * { max-width: 900px; }
 .page-head p { color: var(--muted); font-size: 19px; max-width: 56ch; }
+.page-head .feed-line { display: flex; flex-wrap: wrap; gap: 4px 14px; align-items: baseline; font: 13px var(--mono); color: var(--faint); }
+.feed-line a { color: var(--ink); text-decoration: underline; text-decoration-color: var(--accent); text-underline-offset: 4px; text-decoration-thickness: 1px; }
+.feed-line a:hover { text-decoration-thickness: 2px; }
 .btn {
   display: inline-flex; align-items: center; gap: 10px; height: 48px; padding: 0 20px; border-radius: var(--r);
   border: 1px solid var(--ink); background: transparent; color: var(--ink); text-decoration: none; font: 500 15px var(--sans); cursor: pointer;

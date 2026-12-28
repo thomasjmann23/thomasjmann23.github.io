@@ -7,7 +7,7 @@ console errors, layout shift, horizontal overflow, alt text, named controls, lab
 one h1, no skipped heading levels, rendered content (incl. the newest research article), page weight. Also: light + reduced-motion pass,
 command menu opens with Ctrl+K and navigates, theme toggle works,
 résumé PDF is current (tools/resume_pdf.stamp) and its download link works,
-sitemap.xml, research/figures.json and the share pages p/ r/ and social cards assets/og/ are current (tools/make_sitemap.py, make_figures.py, make_share.py, make_og.py),
+sitemap.xml, feed.xml, research/figures.json and the share pages p/ r/ and social cards assets/og/ are current (tools/make_sitemap.py, make_figures.py, make_share.py, make_og.py),
 detail pages set their own meta + JSON-LD and their Copy link points at a share page that carries the item's og:title and forwards back.
 Screenshots go to tools/shots/. Exits 1 if anything fails.
 Needs `pip install playwright`; set PLAYWRIGHT_BROWSERS_PATH=/opt/pw-browsers if Chromium lives there.
@@ -248,6 +248,9 @@ def main():
     import make_sitemap
     if not make_sitemap.is_current():
         problems.append("sitemap.xml is stale: run python3 tools/make_sitemap.py")
+    import make_feed
+    if not make_feed.is_current():
+        problems.append("feed.xml is stale: run python3 tools/make_feed.py")
     import make_figures
     if not make_figures.is_current():
         problems.append("research/figures.json is stale: run python3 tools/make_figures.py")
