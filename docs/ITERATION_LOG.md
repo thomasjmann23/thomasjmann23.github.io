@@ -6,7 +6,7 @@ Newest first. One entry per run.
 - **Category:** SEO/meta/social
 - **Problem:** the research section gains a study every few days, but there was no way to follow it: no RSS/Atom feed, no `rel="alternate"` for feed readers or aggregators to discover, so a reader who liked one study had to remember to come back.
 - **What:** `tools/make_feed.py` writes `feed.xml`, an Atom 1.0 feed of every study from `research/index.json` (title, summary, date, tags as categories, link to the canonical study page; feed date = newest study). Every page's head (incl. 404) gets `<link rel="alternate" type="application/atom+xml">`, and the speculation rules skip `/feed.xml` so hovering the link doesn't prerender XML. The research page head gets one quiet mono line: an "Atom feed" link (cobalt underline) and "New studies, in your reader". `check.py` fails if the feed is stale; DAILY_INSTRUCTIONS and RESEARCH_CONTRACT tell both agents to re-run it with the sitemap. No claims about Thomas added.
-- **PR:** PR_LINK.
+- **PR:** https://github.com/thomasjmann23/thomasjmann23.github.io/pull/65.
 - **Checks:** tools/check.py all pages at 1440/390: ALL CHECKS PASSED. feed.xml parses as XML and with feedparser (not bozo, 9 entries, categories read). Playwright on research at 1440/390, light/dark: the head link resolves to feed.xml (served 200), the feed link is reachable by Tab with the cobalt focus ring, no console errors. Contrast: link ink on paper (light 14.3:1, dark 14.6:1); note text 4.8:1 light, 5.8:1 dark (AA). Screenshots reviewed. Lighthouse not run (one line of markup per page; last 12-27 all 100).
 - **Preview:** not republished (optional).
 - **Suggested next:** design polish or motion & transitions.
