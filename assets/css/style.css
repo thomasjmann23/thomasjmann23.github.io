@@ -407,7 +407,10 @@ kbd { font: 500 11px var(--mono); padding: 1px 5px; border-radius: 3px; border: 
 .job ul.hl { display: grid; gap: 10px; max-width: 74ch; }
 .job ul.hl li { position: relative; padding-left: 22px; color: var(--muted); }
 .job ul.hl li::before { content: "—"; position: absolute; left: 0; color: var(--faint); }
-.award { display: inline-block; margin-top: 20px; font: 500 12.5px var(--mono); color: var(--accent); border: 1px solid currentColor; padding: 3px 8px; border-radius: 3px; }
+.award { display: inline-flex; align-items: center; gap: 6px; margin-top: 20px; font: 500 12.5px var(--mono); color: var(--accent); border: 1px solid currentColor; padding: 3px 8px; border-radius: 3px; }
+/* Drawn marks (site.js MARKS): the same pen as the arrows, so no glyph falls back to a system or emoji face */
+.mark { display: inline-block; flex: none; }
+.mark svg { display: block; width: 1em; height: 1em; fill: none; stroke: currentColor; stroke-width: 1.3; stroke-linecap: round; stroke-linejoin: round; }
 .job .chips { margin-top: 20px; }
 
 /* ---------- Education & skills ---------- */
@@ -428,7 +431,14 @@ kbd { font: 500 11px var(--mono); padding: 1px 5px; border-radius: 3px; border: 
 .skills .chips .n { font: 11px var(--mono); color: var(--faint); vertical-align: 2px; transition: color .2s; }
 .skills .chips a:hover .n { color: var(--accent); }
 a.chip:hover { border-color: currentColor; }
-.extras { margin-top: 40px; color: var(--muted); font-size: 15px; }
+/* Outside work: a ruled entry like the skill groups, the knight in the margin where the timeline keeps its dates */
+.extras { margin-top: 48px; padding-top: 14px; border-top: 1px solid var(--line-2); }
+.extras h3 { margin-bottom: 12px; }
+.extras li { display: flex; align-items: baseline; gap: 12px; font-size: 17px; line-height: 1.45; color: var(--muted); }
+.extras li + li { margin-top: 10px; }
+.extras strong { color: var(--ink); font-weight: 600; font-stretch: 105%; }
+.award .mark { transform: translateY(.05em); }
+.extras .mark { font-size: 22px; color: var(--accent); transform: translateY(.16em); }
 
 /* ---------- Not found (404.html): a file search that came back empty ---------- */
 .lost { padding-bottom: 72px; }

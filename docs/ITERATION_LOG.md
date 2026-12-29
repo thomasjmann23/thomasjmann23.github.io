@@ -2,6 +2,15 @@
 
 Newest first. One entry per run.
 
+## 2026-12-29 — The star and the knight are drawn, not borrowed
+- **Category:** design polish
+- **Problem:** the career page still typed two symbols the site's fonts don't have: the "★" on the 2023 Rookie of the Year badge and the "♞" before the chess line. Neither glyph is in Archivo or Plex Mono (core or ext), so each fell back to whatever system face the reader has, which on some systems is an emoji-style symbol (the design rules ban emoji markers). The chess line itself, one of the things that makes the site feel like Thomas, sat as an unlabelled 15px muted footnote under the skills.
+- **What:** `site.js` gets `MARKS` + `mark()` beside the drawn arrows: a star and a knight, 16px-grid line drawings in the same pen (currentColor stroke, round joins), `aria-hidden`. The award badge uses the star (screen readers now hear just "2023 Rookie of the Year"). The extras list becomes an "Outside work" entry ruled like the skill groups: mono label (h3, names the list), the cobalt knight in the margin, "St Andrews Chess Society, Team Lead:" in ink and the result in the muted tone (the line is split at its colon; the text is unchanged from resume.json). No claims about Thomas added.
+- **PR:** https://github.com/thomasjmann23/thomasjmann23.github.io/pull/66.
+- **Checks:** tools/check.py all pages at 1440/390: ALL CHECKS PASSED. Playwright on work at 1440/390, light/dark: no console errors, text reads the same as resume.json; badge and Outside work screenshots reviewed at 3x. Nothing new is interactive or animated (the block uses the existing scroll reveal, already off under reduced motion). Contrast unchanged pairs: ink and muted on paper (AA both themes); the knight is decorative. Lighthouse not run (a few lines of markup/CSS; weekly run due 01-03).
+- **Preview:** not republished (optional).
+- **Suggested next:** motion & transitions or performance (weekly Lighthouse due 01-03).
+
 ## 2026-12-28 — Studies can be followed by feed
 - **Category:** SEO/meta/social
 - **Problem:** the research section gains a study every few days, but there was no way to follow it: no RSS/Atom feed, no `rel="alternate"` for feed readers or aggregators to discover, so a reader who liked one study had to remember to come back.
