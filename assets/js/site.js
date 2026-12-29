@@ -25,6 +25,10 @@
   }
   // Arrows are drawn, not typed: → ← ↗ aren't in the Archivo/Plex subsets and fell back to a system face
   const ARROWS = { '→': 'M2 8h11M9 4l4 4-4 4', '←': 'M14 8H3M7 4 3 8l4 4', '↗': 'M4 12 12 4M6 4h6v6' };
+  // The same goes for the award star and the chess knight (★ ♞ fell back to a system or emoji face): drawn in the arrows' pen.
+  const MARKS = { star: 'M8 1.8l1.8 3.9 4.2.4-3.2 2.8.9 4.2L8 10.9l-3.7 2.2.9-4.2L2 6.1l4.2-.4z',
+    knight: 'M3.5 14.5h9M5 14.5c0-2.6 1.4-3.7 3-4.8L5.6 10.6 4.1 9l3.3-4.1L7.6 2.2c2.9.6 4.9 3 4.9 6.6v5.7' };
+  const mark = k => { const s = h('span', { class: 'mark mark-' + k, 'aria-hidden': 'true' }); s.innerHTML = `<svg viewBox="0 0 16 16" focusable="false"><path d="${MARKS[k]}"/></svg>`; return s; };
   const arrow = (c = '→') => { const s = h('span', { class: 'arrow', 'aria-hidden': 'true' }); s.innerHTML = `<svg viewBox="0 0 16 16" focusable="false"><path d="${ARROWS[c]}"/></svg>`; return s; };
   const loadScript = src => new Promise((ok, fail) => { const s = h('script', { src, defer: '' }); s.onload = ok; s.onerror = fail; document.head.append(s); });
   const projectUrl = id => `project.html?id=${encodeURIComponent(id)}`;
@@ -395,7 +399,7 @@
           h('p', { class: 'role', text: j.role }),
           j.story ? careerStory(j) : null,
           h('ul', { class: 'hl' }, j.highlights.map(x => h('li', { text: x }))),
-          j.award ? h('span', { class: 'award', text: '★ ' + j.award }) : null,
+          j.award ? h('span', { class: 'award' }, mark('star'), j.award) : null,
           h('ul', { class: 'chips', 'aria-label': 'Skills' }, j.skills.map(s => counts[s]
             ? h('li', {}, h('a', { class: 'chip', href: skillHref(s), text: s }))
             : h('li', { class: 'chip', text: s })))))));
@@ -408,7 +412,13 @@
         ? h('a', { href: skillHref(s) }, s, ' ', h('span', { class: 'n' }, String(counts[s]),
             h('span', { class: 'sr-only', text: counts[s] === 1 ? ' project' : ' projects' })))
         : s))))));
-    $('[data-render="extras"]').replaceChildren(...d.extras.map(x => h('li', { text: '♞ ' + x })));
+    // "Who, role: what happened" reads as a name line and a detail line; chess gets its knight.
+    $('[data-render="extras"]').replaceChildren(...d.extras.map(x => {
+      const [head, ...rest] = x.split(': ');
+      return h('li', {}, /chess/i.test(x) ? mark('knight') : null,
+        h('span', {}, h('strong', { text: head + (rest.length ? ':' : '') }), rest.length ? ' ' : null,
+          rest.length ? h('span', { class: 'extra-detail', text: rest.join(': ') }) : null));
+    }));
   }
 
   /* ---------------- Projects ---------------- */
