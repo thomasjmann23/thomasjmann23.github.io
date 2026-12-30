@@ -967,12 +967,23 @@
       // Announce the result count once typing pauses, not on every keystroke.
       clearTimeout(announce);
       announce = setTimeout(() => { status.textContent = none ? 'No matches' : `${shown.length} result${shown.length === 1 ? '' : 's'}`; }, 450);
-      mark();
+      mark(true);
     };
-    const mark = () => {
+    // The ink bar behind the selected row: slides to it, or jumps there when the list was just redrawn.
+    const pen = snap => {
+      const li = list.children[sel];
+      if (!li || !dlg.open) { list.classList.remove('pen'); return; }
+      if (snap) list.classList.add('snap');
+      list.style.setProperty('--y', li.offsetTop + 'px');
+      list.style.setProperty('--h', li.offsetHeight + 'px');
+      list.classList.add('pen');
+      if (snap) { void list.offsetWidth; list.classList.remove('snap'); }
+    };
+    const mark = (snap = false) => {
       $$('li', list).forEach((li, i) => li.setAttribute('aria-selected', String(i === sel)));
       if (shown.length) input.setAttribute('aria-activedescendant', 'cmd-' + sel); else input.removeAttribute('aria-activedescendant');
       list.children[sel]?.scrollIntoView({ block: 'nearest' });
+      pen(snap);
     };
     const filter = () => {
       const q = input.value.trim().toLowerCase();
@@ -982,8 +993,9 @@
       sel = 0; draw();
     };
     // A command that moves focus itself (the lab tabs) keeps it: don't hand it back to the opener.
-    const runCmd = c => { if (c.owns) opener = null; dlg.close(); c.run(); };
-    const open = (q = '') => { if (dlg.open) return; opener = document.activeElement; input.value = q; status.textContent = ''; filter(); dlg.showModal(); input.focus(); };
+    const runCmd = c => { if (c.owns) opener = null; dlg.classList.add('ran'); dlg.close(); c.run(); };
+    const open = (q = '') => { if (dlg.open) return; opener = document.activeElement; input.value = q; status.textContent = ''; dlg.classList.remove('ran'); filter(); dlg.showModal(); pen(true); input.focus(); };
+    addEventListener('resize', () => { if (dlg.open) pen(true); });
     // Hand focus back to whatever opened the menu (unless a command navigated away).
     dlg.addEventListener('close', () => { clearTimeout(announce); if (opener && opener.isConnected && document.activeElement !== opener) opener.focus({ preventScroll: true }); opener = null; });
     input.addEventListener('input', filter);

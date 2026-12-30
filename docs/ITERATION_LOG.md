@@ -2,6 +2,15 @@
 
 Newest first. One entry per run.
 
+## 2026-12-30 — The command menu's selection slides like a ruler
+- **Category:** motion & transitions
+- **Problem:** the command menu (⌘K, /, the search button) was the one panel on the site with abrupt motion: the selected row's ink block jumped from row to row as you arrowed or hovered, the menu vanished instantly on Escape or a click outside, and its backdrop snapped on and off.
+- **What:** CSS plus a few lines in `setupPalette()`. The selection is now one ink bar (`ul.pen::before`) that slides between rows (transform/height, .22s ease-out) like a ruler moved down a ledger; `site.js` sets `--y`/`--h` from the selected row, and the bar jumps without sliding when the list is redrawn (typing, opening, resize), so it never flies across a new result list. Rows' text colour cross-fades with it. The menu now leaves the way it arrives (a short lift and fade, faster on the way out) and the backdrop fades in and out (`@starting-style`, `overlay`/`display` allow-discrete). A command that runs closes it at once, so a page change or the theme wipe never captures a half-faded menu. Without JS positioning the rows still fill themselves as before; under reduced motion everything is instant (global rule). No claims about Thomas added.
+- **PR:** https://github.com/thomasjmann23/thomasjmann23.github.io/pull/PRNUM.
+- **Checks:** tools/check.py all pages at 1440/390: ALL CHECKS PASSED. Playwright on home (1440 light, 390 dark, reduced motion) and work (390): bar sits exactly on the selected row at rest (offsetTop/height match, incl. a two-line row at the bottom of a scrolled list), is mid-slide 60 ms after arrowing (reduced motion: already there), snaps to the first row on typing; Escape fades the menu out (opacity .82 at 50 ms, then display none; reduced motion: instant) and focus returns; running "Toggle theme" closes it instantly; no console errors. Mid-slide and settled screenshots reviewed. Keyboard unchanged (arrows, Home/End, Enter). Contrast unchanged (same ink/paper pair as before). Lighthouse not run (CSS/JS of one dialog; weekly run due 01-03).
+- **Preview:** not republished (optional).
+- **Suggested next:** performance (weekly Lighthouse due 01-03), or design polish.
+
 ## 2026-12-29 — The star and the knight are drawn, not borrowed
 - **Category:** design polish
 - **Problem:** the career page still typed two symbols the site's fonts don't have: the "★" on the 2023 Rookie of the Year badge and the "♞" before the chess line. Neither glyph is in Archivo or Plex Mono (core or ext), so each fell back to whatever system face the reader has, which on some systems is an emoji-style symbol (the design rules ban emoji markers). The chess line itself, one of the things that makes the site feel like Thomas, sat as an unlabelled 15px muted footnote under the skills.

@@ -683,16 +683,29 @@ a.chip:hover { border-color: currentColor; }
 
 /* ---------- Command palette ---------- */
 .palette { width: min(600px, calc(100% - 24px)); margin: 12vh auto auto; padding: 0; border: 1px solid var(--line-2); border-radius: var(--r); background: var(--panel); color: var(--ink); box-shadow: 0 24px 60px -24px rgba(0, 0, 0, .45); }
-.palette::backdrop { background: rgba(10, 12, 16, .35); }
-.palette[open] { animation: pop .25s var(--ease-out); }
-@keyframes pop { from { opacity: 0; transform: translateY(-6px); } }
+/* Opens with a short drop and leaves the same way (faster), backdrop fading with it. A command that runs
+   closes it at once (.ran), so a page change or theme wipe never captures a half-faded menu. */
+.palette { opacity: 0; transform: translateY(-6px);
+  transition: opacity .14s ease-in, transform .14s ease-in, overlay .14s allow-discrete, display .14s allow-discrete; }
+.palette[open] { opacity: 1; transform: none; transition-duration: .25s; transition-timing-function: var(--ease-out); }
+@starting-style { .palette[open] { opacity: 0; transform: translateY(-6px); } }
+.palette::backdrop { background: rgba(10, 12, 16, 0); transition: background-color .14s, overlay .14s allow-discrete, display .14s allow-discrete; }
+.palette[open]::backdrop { background: rgba(10, 12, 16, .35); transition-duration: .25s; }
+@starting-style { .palette[open]::backdrop { background: rgba(10, 12, 16, 0); } }
+.palette.ran, .palette.ran::backdrop { transition: none; }
 .palette input { width: 100%; border: 0; border-bottom: 1px solid var(--line); background: transparent; color: var(--ink); font: 17px var(--sans); padding: 18px 18px; outline: none; }
-.palette ul { max-height: 50vh; overflow: auto; padding: 6px; }
+.palette ul { position: relative; max-height: 50vh; overflow: auto; padding: 6px; }
+/* The selection is one ink bar that slides between rows like a ruler down a ledger (site.js sets --y/--h);
+   it jumps without sliding when the list is redrawn (.snap). Without the bar (no JS position yet) rows fill themselves. */
+.palette ul.pen::before { content: ""; position: absolute; left: 6px; right: 6px; top: 0; height: var(--h); transform: translateY(var(--y));
+  border-radius: 4px; background: var(--ink); transition: transform .22s var(--ease-out), height .22s var(--ease-out); }
+.palette ul.pen.snap::before { transition: none; }
 .palette input:focus-visible { box-shadow: inset 0 -2px 0 var(--accent); }
 .palette-empty { padding: 18px; font-size: 14px; color: var(--muted); }
-.palette li { display: flex; justify-content: space-between; gap: 12px; padding: 10px 12px; border-radius: 4px; cursor: pointer; font-size: 15px; }
-.palette li small { font: 12px var(--mono); color: var(--faint); white-space: nowrap; }
+.palette li { position: relative; display: flex; justify-content: space-between; gap: 12px; padding: 10px 12px; border-radius: 4px; cursor: pointer; font-size: 15px; transition: color .18s; }
+.palette li small { font: 12px var(--mono); color: var(--faint); white-space: nowrap; transition: color .18s, opacity .18s; }
 .palette li[aria-selected="true"] { background: var(--ink); color: var(--bg); }
+.palette ul.pen li[aria-selected="true"] { background: none; }
 .palette li[aria-selected="true"] small { color: var(--bg); opacity: .7; }
 .palette .hint { padding: 10px 16px; border-top: 1px solid var(--line); font: 12px var(--mono); color: var(--faint); display: flex; gap: 14px; flex-wrap: wrap; }
 
