@@ -477,6 +477,8 @@ a.chip:hover { border-color: currentColor; }
 .share.long { white-space: normal; overflow-wrap: anywhere; }
 .share:hover { color: var(--accent); text-decoration-color: currentColor; }
 .detail-hero h1 { overflow-wrap: anywhere; font-size: clamp(44px, 8vw, 112px); line-height: .9; font-weight: 750; font-stretch: 122%; letter-spacing: -.045em; }
+/* a study's title is a sentence, not a name: set it smaller and a little narrower so title, summary and the start of the text share the first screen */
+.detail-hero h1:where(.study) { font-size: clamp(36px, 5.6vw, 80px); line-height: .94; font-stretch: 112%; letter-spacing: -.035em; max-width: 16em; }
 .detail-hero .tag { font-size: clamp(24px, 3vw, 38px); line-height: 1.1; }
 /* a study's summary is a paragraph, not a tagline: smaller, a readable measure, a little air under the title, lines of even length */
 .detail-hero .tag.dek { font-size: clamp(20px, 2.1vw, 28px); line-height: 1.22; max-width: 30em; margin-top: 6px; text-wrap: balance; }
