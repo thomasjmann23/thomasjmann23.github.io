@@ -2,6 +2,15 @@
 
 Newest first. One entry per run.
 
+## 2026-12-31 — A study's title leaves room for the study
+- **Category:** design polish
+- **Problem:** study pages set their title with the same style as a project name (up to 112px, 122% wide). Project names are one or two words; study titles are 55–92 character sentences, so on a 1440×900 screen every study title ran 4–6 lines, the summary was cut off at the bottom and the text began 820–1020px down, below the fold. On phones the longest titles ran 6 lines.
+- **What:** one class and one CSS rule. Study titles (`h1.study`) are set at 36–80px (5.6vw), 112% wide, line-height .94, at most 16em wide; project titles are unchanged. Print, the phone width rule and the card ⇄ page morph are unchanged (the rule uses `:where()`, so print's 34pt still wins). No claims about Thomas added.
+- **PR:** https://github.com/thomasjmann23/thomasjmann23.github.io/pull/68.
+- **Checks:** tools/check.py all pages at 1440/390: ALL CHECKS PASSED. Playwright over all nine studies: at 1440 titles now 2–4 lines and the text starts 570–720px down (was 822–1024), so title, summary and the first lines of the study share the first screen; at 1024 2–4 lines (body 495–603px, was 609–804); at 390 3–5 lines (body 530–622px, was 563–667). Screenshots at 1440/1024/390 reviewed. Nothing new is interactive or animated; the word reveal and reduced-motion behaviour are unchanged. Colours unchanged (ink on paper). Lighthouse not run (one CSS rule; weekly run due 01-03).
+- **Preview:** not republished (optional).
+- **Suggested next:** performance (weekly Lighthouse due 01-03), or backlog #6 (motion: projects filter moves cards).
+
 ## 2026-12-30 — The command menu's selection slides like a ruler
 - **Category:** motion & transitions
 - **Problem:** the command menu (⌘K, /, the search button) was the one panel on the site with abrupt motion: the selected row's ink block jumped from row to row as you arrowed or hovered, the menu vanished instantly on Escape or a click outside, and its backdrop snapped on and off.
