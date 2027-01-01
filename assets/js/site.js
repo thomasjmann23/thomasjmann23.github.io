@@ -58,6 +58,20 @@
     vt.finished.finally(() => els.forEach(el => { if (el) el.style.viewTransitionName = ''; }));
   }
   addEventListener('pageswap', e => morph(e.viewTransition, e.activation && e.activation.entry && e.activation.entry.url));
+  // study → study from Keep reading (or Back to one listed there): that title becomes the next page's heading
+  addEventListener('pageswap', e => {
+    const vt = e.viewTransition, x = vt && e.activation && e.activation.entry && urlOf(e.activation.entry.url);
+    const id = x && /\/research\.html$/.test(x.pathname) && x.searchParams.get('id');
+    const link = id && $$('.more-studies a[data-study]').find(a => a.dataset.study === id);
+    const h1 = $('h1.study');
+    if (!link || !h1) return;
+    const t = $('.t', link), own = h1.style.viewTransitionName;
+    h1.style.viewTransitionName = 'none';
+    t.style.viewTransitionName = 'r-' + id;
+    try { sessionStorage.setItem('study-morph', id); } catch (_) { /* no storage: the word reveal also runs */ }
+    // put both back afterwards, so a page restored from the back/forward cache starts clean
+    vt.finished.finally(() => { h1.style.viewTransitionName = own; t.style.viewTransitionName = ''; });
+  });
   /* Direction: the pages sit left to right in nav order (Home, Work, Projects,
      Research), each detail page just right of its list. Going left or up a level,
      or back through history, adds the 'back' type so the page slides the other way. */
@@ -170,10 +184,14 @@
   // so the word reveal only runs when the article is reached any other way.
   const fromUrl = () => (window.navigation && navigation.activation && navigation.activation.from && navigation.activation.from.url) || document.referrer;
   const isResearchList = u => { const x = urlOf(u); return !!x && x.origin === location.origin && /\/research\.html$/.test(x.pathname) && !x.searchParams.get('id'); };
+  // ...or out of its Keep reading entry on another study (flag set on pageswap)
+  const morphedIn = () => { try { const v = sessionStorage.getItem('study-morph'); sessionStorage.removeItem('study-morph'); return !!v && v === params.get('id'); } catch (_) { return false; } };
   function revealTitles() {
+    let came;
     const go = () => $$('.page-title[data-split]').forEach(t => {
+      came ??= morphedIn(); // read when shown: a prerendered page runs this before the old page's pageswap
       const ws = $$('.w', t);
-      if (!ws.length || (t.dataset.morph && isResearchList(fromUrl()))) return;
+      if (!ws.length || (t.dataset.morph && (came || isResearchList(fromUrl())))) return;
       const r = ws.map(w => w.getBoundingClientRect().width);
       ws.forEach((w, k) => { w.style.width = r[k] + 'px'; });
       t.classList.add('title-go');
@@ -715,12 +733,34 @@
       // the bar sits right after the nav, in reading and tab order, and outside the article's entrance
       // animation (its transform would make a fixed bar scroll with the text)
       if (toc) { $('.toc-bar')?.remove(); $('.site-nav').after(toc.bar); toc.start(); }
+      const more = keepReading(item, d.research);
+      if (more) body.after(more);
       liveFigures(prose);
       // the browser looked for #section before the article existed: go there now
       const target = location.hash.length > 1 && document.getElementById(decodeURIComponent(location.hash.slice(1)));
       if (target && prose.contains(target)) target.scrollIntoView({ behavior: 'instant' });
     } catch (e) { prose.textContent = 'Could not load this article.'; body.replaceChildren(prose); console.warn(e); }
     body.removeAttribute('aria-busy');
+  }
+
+  /* Keep reading: at the end of a study, the two studies that share the most tags with it (ties: newest first),
+     each with its file number, date and the topics they share. Titles carry no view-transition name at rest;
+     the one being opened gets the study's name on pageswap (see studyMorph), so it grows into the next
+     study's heading without the current heading crossing over to the next page's list. */
+  function keepReading(item, items) {
+    const mine = new Set(item.tags || []);
+    const picks = items.map((x, i) => ({ x, no: items.length - i, shared: (x.tags || []).filter(t => mine.has(t)) }))
+      .filter(r => r.x.id !== item.id)
+      .sort((a, b) => b.shared.length - a.shared.length || b.no - a.no).slice(0, 2);
+    if (!picks.length) return null;
+    return h('nav', { class: 'more-studies', 'aria-labelledby': 'more-h' },
+      h('h2', { id: 'more-h', class: 'label', text: 'Keep reading' }),
+      h('ol', {}, picks.map(({ x, no, shared }) => h('li', {},
+        h('a', { href: `research.html?id=${encodeURIComponent(x.id)}`, 'data-study': x.id },
+          h('span', { class: 'meta', text: [`No. ${String(no).padStart(2, '0')}`, x.date].filter(Boolean).join(' · ') }),
+          h('span', { class: 't', text: x.title }),
+          shared.length ? h('span', { class: 'shared', text: 'Also on ' + shared.slice(0, 3).join(', ') }) : null,
+          h('span', { class: 'go' }, h('span', { text: 'Read' }), arrow()))))));
   }
 
   /* Research figures are drawn into the page rather than shown as <img>: they follow the theme toggle (an <img> SVG

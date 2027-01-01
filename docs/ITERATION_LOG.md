@@ -2,6 +2,15 @@
 
 Newest first. One entry per run.
 
+## 2027-01-01 — A study ends by pointing to the next one
+- **Category:** content & story (with motion)
+- **Problem:** a study was a dead end. After 20+ minutes of reading and the sources list, the page just stopped at the footer: the only way on was scrolling back up to "All research" or the nav, even though the nine studies share topics (seven are on AI in lending and small business). Project pages already end with Previous/Next; studies had nothing.
+- **What:** `keepReading()` in `site.js` adds a "Keep reading" block under each study, built with the text when it loads (so nothing moves): the two studies that share the most tags with it (ties: newest first), as two ruled entries like the project pager, each with its file number and date (mono), the title (widens on hover/focus) and "Also on …" naming the shared topics, all from `research/index.json`. Opening one morphs its title into the next study's heading: on `pageswap` that title gets the study's `r-<id>` view-transition name and the current heading gives its name up (both restored afterwards, so a back/forward-cache page starts clean), and the word reveal is skipped for that arrival like it is from the list. One column on phones; hidden in print. No claims about Thomas added.
+- **PR:** https://github.com/thomasjmann23/thomasjmann23.github.io/pull/69.
+- **Checks:** tools/check.py all pages at 1440/390: ALL CHECKS PASSED. axe-core 4.10.2 (WCAG 2.2 AA + best practice) on home, work, projects, a project, research, a study and a filtered projects page, 1440/390, light/dark: 0 violations. Playwright: the fair-lending study offers No. 06 and No. 05 (3 shared tags each); clicking one runs a view transition with exactly one named title (`r-<id>`), the new heading keeps its name, no word reveal, Back restores the original names; a direct load still plays the word reveal; no console errors. Screenshots at 1440 light, 1024, 390 dark and mid-morph reviewed. Links are plain anchors (Tab, Enter, global focus ring); reduced motion turns the morph and the widening off (global rule). Weekly Lighthouse (live, mobile): home 99/100/100/100, projects and research 100 in all four; next due 01-08.
+- **Preview:** not republished (optional).
+- **Suggested next:** accessibility or SEO/social; backlog items 1–2 stay blocked (project repos unreadable from these runs).
+
 ## 2026-12-31 — A study's title leaves room for the study
 - **Category:** design polish
 - **Problem:** study pages set their title with the same style as a project name (up to 112px, 122% wide). Project names are one or two words; study titles are 55–92 character sentences, so on a 1440×900 screen every study title ran 4–6 lines, the summary was cut off at the bottom and the text began 820–1020px down, below the fold. On phones the longest titles ran 6 lines.
