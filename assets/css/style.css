@@ -552,6 +552,16 @@ a.chip:hover { border-color: currentColor; }
 .replay[data-step="1"] .bar::after { transition: transform .9s var(--ease-out) calc(var(--i) * 90ms); }
 .replay[data-step="1"] .v { transition: opacity .3s calc(var(--i) * 90ms + .4s); }
 .replay[data-step="2"] .rk { animation: rise .5s var(--ease-out) both .55s; }
+/* Keep reading, under a study: two ruled entries like the pager, set as study titles */
+.more-studies { margin: 48px 0 0; }
+.more-studies h2 { margin-bottom: 12px; }
+.more-studies ol { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: 1fr 1fr; gap: 32px; }
+.more-studies a { display: grid; gap: 8px; align-content: start; height: 100%; padding: 20px 0 4px; border-top: 1px solid var(--ink); text-decoration: none; }
+.more-studies .meta, .more-studies .shared { font: 12.5px var(--mono); color: var(--faint); }
+.more-studies .shared { color: var(--muted); }
+.more-studies .t { font-size: 24px; line-height: 1.08; font-weight: 600; font-stretch: 100%; max-width: 30ch; text-wrap: balance; transition: font-stretch .4s var(--ease-out); }
+.more-studies a:hover .t, .more-studies a:focus-visible .t { font-stretch: 108%; }
+.more-studies .go { display: inline-flex; gap: 6px; align-items: center; font: 12.5px var(--mono); color: var(--ink); margin-top: 4px; }
 .pager { display: grid; grid-template-columns: 1fr 1fr; gap: 32px; margin: 64px 0 0; }
 .pager a { padding: 20px 0; border-top: 1px solid var(--ink); text-decoration: none; font-size: 22px; font-weight: 600; font-stretch: 100%; transition: font-stretch .4s var(--ease-out), color .2s; }
 .pager a:hover { font-stretch: 118%; }
@@ -745,6 +755,8 @@ a.chip:hover { border-color: currentColor; }
   .cards { grid-template-columns: minmax(0, 1fr); }
   .feed { height: 320px; }
   .pager { grid-template-columns: minmax(0, 1fr); gap: 0; }
+  .more-studies ol { grid-template-columns: minmax(0, 1fr); gap: 8px; }
+  .more-studies .t { font-size: 21px; }
   .pager a:last-child { text-align: left; }
   .section-head { grid-template-columns: minmax(0, 1fr); }
 }
@@ -774,7 +786,7 @@ a.chip:hover { border-color: currentColor; }
     color-scheme: light;
   }
   body { background: #fff; }
-  .site-nav, .demo, .filters, .cta, .footer, .palette, .skip, .back, .share, .hero-top, .toc-mark, .toc-meta, .toc-bar, .prose-wait { display: none !important; }
+  .site-nav, .demo, .filters, .cta, .footer, .palette, .skip, .back, .share, .hero-top, .toc-mark, .toc-meta, .toc-bar, .prose-wait, .more-studies { display: none !important; }
   body::after { display: none; }
   *, *::before, *::after { animation: none !important; transition: none !important; }
   .wrap { width: 100%; }
