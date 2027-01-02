@@ -818,3 +818,19 @@ a.chip:hover { border-color: currentColor; }
   .palette input:focus-visible { outline: 2px solid Highlight; outline-offset: -2px; }
   .chip.on { border-color: Highlight; color: Highlight; }
 }
+/* Readers who ask their system for more contrast (macOS "Increase contrast", Windows contrast themes off,
+   some Linux desktops) get the same page with the quiet tones pulled toward ink: secondary and faint text
+   at 9:1+, hairlines strong enough to read as rules (3:1+), a deeper pen, no paper grain, thicker focus rings. */
+@media (prefers-contrast: more) {
+  :root:root { --muted: #2e3238; --faint: #363a41; --line: rgba(22, 24, 28, .5); --line-2: rgba(22, 24, 28, .75);
+    --accent: #1a36b0; --accent-wash: rgba(26, 54, 176, .12); --high: #8c2212; --watch: #5c3d00; --info: #1d3f73; --grain-opacity: 0; }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]):root { --muted: #cfd0d4; --faint: #c3c5ca; --line: rgba(230, 229, 224, .45); --line-2: rgba(230, 229, 224, .7);
+      --accent: #b4c2ff; --accent-wash: rgba(180, 194, 255, .14); --high: #ffb6a6; --watch: #f7d592; --info: #bcd5ff; --grain-opacity: 0; }
+  }
+  :root[data-theme="dark"]:root { --muted: #cfd0d4; --faint: #c3c5ca; --line: rgba(230, 229, 224, .45); --line-2: rgba(230, 229, 224, .7);
+    --accent: #b4c2ff; --accent-wash: rgba(180, 194, 255, .14); --high: #ffb6a6; --watch: #f7d592; --info: #bcd5ff; --grain-opacity: 0; }
+  .btn-meta, .palette li[aria-selected="true"] small { opacity: 1; }
+  :focus-visible { outline-width: 3px; }
+  a { text-decoration-color: currentColor; }
+}

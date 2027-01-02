@@ -2,6 +2,15 @@
 
 Newest first. One entry per run.
 
+## 2027-01-02 — Asking for more contrast gets more contrast
+- **Category:** accessibility
+- **Problem:** the site handled Windows forced colours but ignored `prefers-contrast: more` (macOS "Increase contrast" and similar settings). Readers who ask their system for more contrast still got the quiet tones: muted and faint small print, 14%-alpha hairlines that barely read as rules, the paper grain over the text, and 70%-opacity labels.
+- **What:** one `@media (prefers-contrast: more)` block at the end of `style.css`. It overrides the palette variables for light and dark (system and explicit theme): muted/faint text pulled toward ink (light #2e3238/#363a41, dark #cfd0d4/#c3c5ca, 9:1+), hairlines at 50%/75% (light) and 45%/70% (dark) so rules reach 3:1, a deeper cobalt pen and deeper status colours, no paper grain, full-opacity button meta and command-menu hints, 3px focus rings, link underlines in the text colour. Nothing changes for everyone else. No claims about Thomas added.
+- **PR:** https://github.com/thomasjmann23/thomasjmann23.github.io/pull/70.
+- **Checks:** tools/check.py all pages at 1440/390: ALL CHECKS PASSED. Playwright with `contrast: more` on home, work, projects, a project, research and a study, 1440/390, light/dark: the media query matches and the new variables apply; axe-core 4.10.2 (WCAG 2.2 AA + best practice): 0 violations except the lab's known mid-fade flags on home (pass at rest, see 12-24). Screenshots reviewed (light work, dark home): still stone paper and ink, just firmer. Nothing new is interactive or animated. Lighthouse not run (CSS under a media query only; weekly run due 01-08).
+- **Preview:** not republished (optional).
+- **Suggested next:** motion & transitions or SEO/social; backlog items 1–2 stay blocked (project repos unreadable from these runs).
+
 ## 2027-01-01 — A study ends by pointing to the next one
 - **Category:** content & story (with motion)
 - **Problem:** a study was a dead end. After 20+ minutes of reading and the sources list, the page just stopped at the footer: the only way on was scrolling back up to "All research" or the nav, even though the nine studies share topics (seven are on AI in lending and small business). Project pages already end with Previous/Next; studies had nothing.
